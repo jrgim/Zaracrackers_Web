@@ -20,7 +20,7 @@ Las fichas enlazan a `../css/estilos.css` y vuelven a `../index.html#equipo`.
 ## index.html — secciones
 Cabecera común: logo + menú de anclas (Inicio · Servicios · Proyectos · Equipo · Contacto). Pie común: lema, nota ética, © y enlaces a redes/Discord.
 
-1. **Inicio (`#inicio`)** — logo, titular, lema *"Lo importante es aportar para crecer."*, 1–2 frases de qué es Zaracrackers (red team, blue team, pentesting, defensa, auditoría web; ámbito hispanohablante). Dos botones: "Únete al Discord" (comunidad) y "Colabora con nosotros" (instituciones → `#contacto`).
+1. **Inicio (`#inicio`)** — logo, titular, lema *"Lo importante es aportar para crecer."*, 1–2 frases de qué es Zaracrackers (red team, blue team, pentesting, defensa, auditoría web; ámbito hispanohablante). Dos botones: "Únete al Discord" (comunidad) y "Colabora con nosotros" (instituciones → `#contacto`). Fondo con efectro cmatrix, que bajen numeros algunos rojos, otros azules, y letras en morado
 2. **Servicios (`#servicios`)** — aviso destacado "Todo es gratuito". Tres tarjetas:
    - Formación presencial (ponencias, talleres, meetups en universidades, FP y colegios).
    - Práctica (laboratorios, retos CTF, ejercicios red/blue team).
