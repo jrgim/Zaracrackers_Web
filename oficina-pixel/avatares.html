@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Avatares pixel art · Zaracrackers</title>
+<style>
+  body { margin: 0; padding: 2rem; background: #0F0B1E; color: #eee; font-family: system-ui, sans-serif; }
+  h1 { color: #a78bfa; font-size: 1.4rem; }
+  .fila { display: flex; flex-wrap: wrap; gap: 2rem; }
+  figure { margin: 0; text-align: center; }
+  canvas { width: 128px; height: 192px; image-rendering: pixelated; background: #1a1430; border: 2px solid #6D28D9; }
+  figcaption { margin-top: .5rem; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Avatares (16×24 px, ampliados ×8)</h1>
+<div class="fila" id="equipo"></div>
+<h1>Reserva para futuros agentes</h1>
+<div class="fila" id="reserva"></div>
+
+<script>
+// Cada sprite es una cuadrícula de 16×24 letras; cada letra es un color de la paleta ('.' = transparente).
+const BASE = {
+  S: '#e8b48f', s: '#c98e6b', E: '#2b2b2b', W: '#f4f4f4', M: '#9a4a3a', G: '#1b1b1b',
+  B: '#23202a', P: '#2c2f3a', O: '#111111', R: '#f26b3a', L: '#8bdc3a', N: '#2a2a30', C: '#b8b8c0',
+};
+
+const CUERPO = [
+  '......SSSS......',
+  '...JJBBBBBBJJ...',
+  '..JJJBBBBBBJJJ..',
+  '..JJJBBBBBBJJJ..',
+  '..JjJBBBBBBJjJ..',
+  '..JJJBBBBBBJJJ..',
+  '..SJJBBBBBBJJS..',
+  '...JJBBBBBBJJ...',
+  '....PPPPPPPP....',
+  '....PPP..PPP....',
+  '....PPP..PPP....',
+  '....PPP..PPP....',
+  '...OOOO..OOOO...',
+];
+
+const conCuerpo = (cabeza, retoques = {}) => {
+  const filas = [...cabeza, ...CUERPO];
+  // retoques: { fila: [columna, letra] } para logos y detalles de la ropa
+  for (const [f, [c, l]] of Object.entries(retoques)) filas[f] = filas[f].slice(0, c) + l + filas[f].slice(c + 1);
+  return filas;
+};
+
+const IZQUIERDA = conCuerpo([
+  '.....HhHHhH.....',
+  '...HHHHHHHHHH...',
+  '..HhHHHHHHHHhH..',
+  '..HHHHHHHHHHHH..',
+  '..HHSSSSSSSSHH..',
+  '..HSSSSSSSSSSH..',
+  '..sGGGGGGGGGGs..',
+  '..sGWEGSSGWEGs..',
+  '...SSSSssSSSS...',
+  '...SSSMMMMSSS...',
+  '....SSSSSSSS....',
+], { 14: [6, 'R'] }); // logo naranja en la sudadera
+
+const CENTRO = conCuerpo([
+  '....HHHhHH......',
+  '...HHhHHHHHH....',
+  '..HHHHHhHHHHH...',
+  '..HHHHHHHHHHHH..',
+  '..HHSSSHHSSSHH..',
+  '..HSSSSSSSSSSH..',
+  '..SSWESSSSWESS..',
+  '..SSSSSSSSSSSS..',
+  '...SSSSssSSSS...',
+  '...SMWWWWWWMS...',
+  '....SSSSSSSS....',
+]);
+
+const DERECHA = conCuerpo([
+  '..H..H.HH.H.....',
+  '..HHHHHHHHHH.H..',
+  '.HHHHHHHHHHHHH..',
+  '..HHHHHHHHHHHHH.',
+  '..HHHHSSHHHSHH..',
+  '..HSSSSSSSSSSH..',
+  '..GGGGGGGGGGGG..',
+  '..GWEWGSSGWEWG..',
+  '...SSSSssSSSS...',
+  '....SSMMMMSS....',
+  '....SSSSSSSS....',
+], { 15: [12, 'L'], 16: [11, 'L'] }); // pintada verde en la manga
+
+const MASCOTA = [
+  '................', '................', '................',
+  '................', '................', '................',
+  '....NNNNNNN.....',
+  '...NNNNRNNNN....',
+  '...NNNNNNNNN....',
+  '...RRRRRRRRR....',
+  '...RRRRRRRRR....',
+  '...RWRRRRRWR....',
+  '...RWRRRRRWR....',
+  '..RRRRRRRRRRR...',
+  '..RRRCCCCCRRR...',
+  '..RR.RRCRR.RR...',
+  '...RRRRRRRRR....',
+  '...RRR...RRR....',
+  '...RRR...RRR....',
+  '................', '................', '................',
+  '................', '................',
+];
+
+const EQUIPO = [
+  { nombre: 'Izquierda', sprite: IZQUIERDA, paleta: { H: '#5a3a22', h: '#7a5232', J: '#3a3d48', j: '#4b4f5c' } },
+  { nombre: 'Centro', sprite: CENTRO, paleta: { H: '#6b4426', h: '#8a5c34', J: '#1e1e22', j: '#3a3a42' } },
+  { nombre: 'Derecha', sprite: DERECHA, paleta: { H: '#151318', h: '#2a2630', J: '#2e2c34', j: '#3d3a44', S: '#d9a07a', s: '#b97f5c' } },
+];
+
+const RESERVA = [
+  { nombre: 'Mascota', sprite: MASCOTA, paleta: {} },
+  // shortcut: los becarios reutilizan la cabeza de los avatares con otros colores; cuando haya más agentes, dibujar caras propias.
+  { nombre: 'Becario 1', sprite: CENTRO, paleta: { H: '#c9a14a', h: '#e0bc66', J: '#6D28D9', j: '#8b5cf6', B: '#3b1f7a', S: '#f1c9a5', s: '#d8a985' } },
+  { nombre: 'Becario 2', sprite: IZQUIERDA, paleta: { H: '#8a2a1e', h: '#a8402e', J: '#1D4ED8', j: '#3b6cf0', B: '#12306e', S: '#8d5a3b', s: '#6f4329' } },
+];
+
+function pintar({ nombre, sprite, paleta }, destino) {
+  console.assert(sprite.length === 24 && sprite.every(f => f.length === 16), `Sprite mal formado: ${nombre}`);
+  const colores = { ...BASE, ...paleta };
+  const canvas = Object.assign(document.createElement('canvas'), { width: 16, height: 24 });
+  const ctx = canvas.getContext('2d');
+  sprite.forEach((fila, y) => [...fila].forEach((letra, x) => {
+    if (letra === '.') return;
+    ctx.fillStyle = colores[letra];
+    ctx.fillRect(x, y, 1, 1);
+  }));
+  const fig = document.createElement('figure');
+  fig.append(canvas, Object.assign(document.createElement('figcaption'), { textContent: nombre }));
+  document.getElementById(destino).append(fig);
+}
+
+EQUIPO.forEach(p => pintar(p, 'equipo'));
+RESERVA.forEach(p => pintar(p, 'reserva'));
+</script>
+</body>
+</html>
