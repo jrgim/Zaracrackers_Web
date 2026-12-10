@@ -15,13 +15,15 @@
   #mundo { position: relative; }
   canvas { display: block; image-rendering: pixelated; }
   #marca-sim { position: absolute; top: 6px; left: 6px; padding: 2px 8px; background: #E63946; font-weight: bold; letter-spacing: 2px; }
+  #info { position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; padding: 2px 6px;
+    background: #fff; color: #0F0B1E; border: 2px solid #0F0B1E; font-size: 12px; }
   #leyenda { list-style: none; margin: 0; padding: 0 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; max-width: 960px; }
 </style>
 </head>
 <body>
 <div id="aviso" role="status" hidden></div>
 <button id="simular" type="button">Simular</button>
-<div id="mundo"><canvas id="lienzo"></canvas><div id="marca-sim" hidden>SIMULACIÓN</div></div>
+<div id="mundo"><canvas id="lienzo"></canvas><div id="marca-sim" hidden>SIMULACIÓN</div><div id="info" hidden></div></div>
 <ul id="leyenda"></ul>
 <script src="sprites.js"></script>
 <script>
@@ -178,6 +180,7 @@ const recibir = lista => {
   const vivos = [...entes.values()];
   for (const e of vivos) if (e.equipo) {
     const antes = e.estado; e.estado = estadoDe(e.agente);
+    e.herramienta = lista.find(a => a.tipo === e.agente)?.herramienta;
     if (e.estado !== 'libre') irA(e, CUBICULOS[e.i]);
     else if (antes !== 'libre') fase(e, 'cocina');
   }
@@ -189,7 +192,7 @@ const recibir = lista => {
       e = { p: ZC.becario(n), n, agente: a.tipo, x: SALIDA.x, y: SALIDA.y, ruta: [] };
       entes.set(a.tipo, e); vivos.push(e);
     }
-    e.estado = a.estado;
+    e.estado = a.estado; e.herramienta = a.herramienta;
     if (e.sale || e.asiento === undefined) {
       let s = 0; while (vivos.some(o => o !== e && !o.sale && o.asiento === s)) s++;
       e.sale = false; e.asiento = s;
@@ -282,6 +285,22 @@ const nombres = lista => {
     rect(ctx, x, y, w, 12, 'rgba(15, 11, 30, .8)'); ctx.fillStyle = '#fff'; ctx.fillText(e.p.nombre, Math.round(e.x), y + 1);
   }
 };
+const HACIENDO = { cocina: 'comiendo', comun: 'en el sofá', bano: 'en el baño' };
+const describir = e => e.director ? `Director · ${e.camina ? 'paseando' : 'mirando'}`
+  : e.equipo && e.estado === 'libre' ? `${e.p.nombre} · libre · ${e.camina ? 'caminando' : HACIENDO[e.fase]}`
+  : `${e.p.nombre} · ${e.agente} · ${e.sale ? 'se va' : e.estado}${e.herramienta ? ` (${e.herramienta})` : ''}`;
+// Viñeta al pasar el ratón: el personaje cuyo dibujo (16×24 sobre los pies) está bajo el puntero; gana el de delante.
+const info = document.getElementById('info');
+let raton = null;
+lienzo.addEventListener('mousemove', ev => { const r = lienzo.getBoundingClientRect(); raton = [(ev.clientX - r.left) / k, (ev.clientY - r.top) / k]; });
+lienzo.addEventListener('mouseleave', () => { raton = null; });
+const mostrarInfo = porY => {
+  const e = raton && porY.findLast(e => Math.abs(raton[0] - e.x) <= 8 && raton[1] <= e.y && raton[1] >= e.y - 24);
+  info.hidden = !e;
+  if (!e) return;
+  info.textContent = describir(e);
+  info.style.left = `${Math.round(e.x) * k}px`; info.style.top = `${(Math.round(e.y) - 26) * k}px`;
+};
 let textoLeyenda = '';
 const actualizarLeyenda = lista => {
   const lineas = lista.map(e => e.director ? 'Director · paseando' : `${e.p.nombre} · ${e.agente} · ${e.estado}`);
@@ -311,6 +330,7 @@ const bucle = t => {
   const porY = [...lista].sort((a, b) => a.y - b.y);
   porY.forEach(e => dibujarEnte(e, t));
   nombres(porY);
+  mostrarInfo(porY);
   actualizarLeyenda(lista);
   requestAnimationFrame(bucle);
 };
