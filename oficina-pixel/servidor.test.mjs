@@ -38,7 +38,7 @@ test('mismo tipo: gana el más reciente', () => {
   const dir = proyecto([{ id: '1', tipo: 'boletin', edadMs: 5000 }, { id: '2', tipo: 'boletin', edadMs: 1000 }]);
   const r = escanear(dir, ahora);
   eq(r.length, 1);
-  eq(r[0].desde, ahora - 1000);
+  assert.ok(Math.abs(r[0].desde - (ahora - 1000)) < 500); // el sistema de archivos redondea la hora
 });
 test('más de 24 h no aparece', () => eq(escanear(proyecto([{ id: '1', tipo: 'boletin', edadMs: 25 * 3600_000 }]), ahora).length, 0));
 test('no filtra contenido', () =>

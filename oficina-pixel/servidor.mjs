@@ -15,8 +15,7 @@ function leerCola(fichero, tamano) {
   try {
     const inicio = Math.max(0, tamano - COLA);
     const buf = Buffer.alloc(tamano - inicio);
-    fs.readSync(fd, buf, 0, buf.length, inicio);
-    return buf.toString('utf8');
+    return buf.toString('utf8', 0, fs.readSync(fd, buf, 0, buf.length, inicio)); // pudo encoger entre stat y lectura
   } finally {
     fs.closeSync(fd);
   }
@@ -96,7 +95,11 @@ function servir() {
     for (const c of clientes) c.write(`data: ${json}\n\n`);
   }, 1000);
 
+  servidor.on('error', (err) => {
+    console.error(err.code === 'EADDRINUSE' ? 'El puerto 4545 está ocupado: ¿ya tienes la oficina abierta en otra terminal?' : err.message);
+    process.exit(1);
+  });
   servidor.listen(4545, '127.0.0.1', () => console.log('Oficina en http://localhost:4545'));
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) servir();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) servir();

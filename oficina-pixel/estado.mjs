@@ -17,7 +17,7 @@ export function parsearLineas(texto) {
 }
 
 export function calcularEstado({ meta, lineas, mtimeMs, ahoraMs }) {
-  const bloques = (l) => (Array.isArray(l.message?.content) ? l.message.content : []);
+  const bloques = (l) => (Array.isArray(l?.message?.content) ? l.message.content : []);
   let ultima = null; // último tool_use
   let resueltos = new Set(); // ids con tool_result posterior a ese tool_use
   for (const l of lineas) {

@@ -18,3 +18,4 @@ test('desconocida → trabajando', () => eq(calc({ lineas: [usa('mcp__x__y', 'a'
 test('sin herramientas → pensando', () => eq(calc({ lineas: [{ type: 'user', message: { content: 'hola' } }], edad: 0 }).estado, 'pensando'));
 test('primera línea cortada se ignora', () => eq(parsearLineas('ol":1}\n{"type":"user"}\n').length, 1));
 test('meta null no rompe', () => eq(calc({ meta: null, lineas: [], edad: 0 }).estado, 'pensando'));
+test('línea "null" no rompe', () => eq(calc({ lineas: parsearLineas('null\n'), edad: 0 }).estado, 'pensando'));
