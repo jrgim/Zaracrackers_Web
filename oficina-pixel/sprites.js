@@ -4,6 +4,7 @@
 const BASE = {
   S: '#e8b48f', s: '#c98e6b', E: '#2b2b2b', W: '#f4f4f4', M: '#9a4a3a', G: '#1b1b1b',
   B: '#23202a', P: '#2c2f3a', O: '#111111', R: '#f26b3a', L: '#8bdc3a', N: '#2a2a30', C: '#b8b8c0',
+  T: '#d9a25b', F: '#5aa04a', Q: '#c1121f',
 };
 
 const CUERPO = [
@@ -72,6 +73,27 @@ const DERECHA = conCuerpo([
   '....SSSSSSSS....',
 ], [[15, 12, 'L'], [16, 11, 'L']]); // pintada verde en la manga
 
+// Director: caricatura simpática (tupé rubio-anaranjado, traje azul marino, corbata roja larga).
+const DIRECTOR = {
+  id: 'director', nombre: 'Director',
+  sprite: conCuerpo([
+    '....hHHHHHHHh...',
+    '...hHHHHHHHHHHh.',
+    '..HHHHhHHHHHHHH.',
+    '..HHHHHHHHHHHH..',
+    '..HHSSSSSSSSHH..',
+    '..HSSSSSSSSSSH..',
+    '..SShhSSSShhSS..',
+    '..SSWESSSSWESS..',
+    '...SSSSssSSSS...',
+    '...SSSSMMSSSS...',
+    '....SSSSSSSS....',
+  ], [[12, 5, 'W'], [12, 6, 'W'], [12, 7, 'Q'], [12, 8, 'Q'], [12, 9, 'W'], [12, 10, 'W'],
+    [13, 6, 'W'], [13, 7, 'Q'], [13, 8, 'Q'], [13, 9, 'W'],
+    ...[14, 15, 16, 17, 18, 19].flatMap(f => [[f, 7, 'Q'], [f, 8, 'Q']])]),
+  paleta: { H: '#e8a03c', h: '#f7cf6e', S: '#f0a070', s: '#d4845a', J: '#1b2a4e', j: '#2c3f6e', B: '#1b2a4e', P: '#1b2a4e' },
+};
+
 const MASCOTA = [
   '................', '................', '................',
   '................', '................', '................',
@@ -117,7 +139,7 @@ const becario = n => {
   };
 };
 
-const NUM_FOTOGRAMAS = { quieto: 1, andar: 4, teclear: 2, leer: 2 };
+const NUM_FOTOGRAMAS = { quieto: 1, andar: 4, teclear: 2, leer: 2, comer: 3 };
 
 const PIERNAS_CERRADAS = ['.....PPPPPP.....', '.....PPPPPP.....', '.....PPPPPP.....', '....OOOOOOOO....'];
 
@@ -128,6 +150,11 @@ const fotograma = (personaje, anim, n) => {
   if (anim === 'andar' && i % 2) return [...s.slice(0, 20), ...PIERNAS_CERRADAS];
   if (anim === 'teclear' && i) return retocar(s, [[16, 2, 'S'], [16, 13, 'S'], [17, 2, '.'], [17, 13, '.']]);
   if (anim === 'leer' && i) return retocar(s, [15, 16].flatMap(f => [6, 7, 8].map(c => [f, c, 'W'])));
+  if (anim === 'comer' && i === 1) return retocar(s, [[17, 2, 'J'], [17, 13, 'J'], [11, 4, 'S'], [11, 11, 'S'],
+    ...[5, 6, 7, 8, 9, 10].flatMap(c => [[9, c, 'T'], [10, c, 'F']])]);
+  if (anim === 'comer') return retocar(s, i ? [[9, 5, 'S'], [9, 6, 'S'], [9, 7, 'M'], [9, 8, 'M'], [9, 9, 'S'], [9, 10, 'S']]
+    : [[17, 2, 'J'], [17, 13, 'J'], [16, 5, 'S'], [16, 10, 'S'],
+      ...[6, 7, 8, 9].flatMap(c => [[15, c, 'T'], [16, c, 'F'], [17, c, 'T']])]);
   return s;
 };
 
@@ -142,7 +169,7 @@ const pintar = (ctx, cuadricula, paleta, x, y, espejo = false) => {
 
 const validar = () => {
   const errores = [];
-  for (const p of [...Object.values(PERSONAJES), ...RESERVA]) {
+  for (const p of [...Object.values(PERSONAJES), ...RESERVA, DIRECTOR]) {
     const colores = { ...BASE, ...p.paleta };
     for (const [anim, total] of Object.entries(NUM_FOTOGRAMAS)) {
       for (let n = 0; n < total; n++) {
@@ -158,5 +185,5 @@ const validar = () => {
   return errores;
 };
 
-globalThis.ZC = { PERSONAJES, RESERVA, ASIGNACION, becario, fotograma, pintar, validar };
+globalThis.ZC = { PERSONAJES, DIRECTOR, RESERVA, ASIGNACION, becario, fotograma, pintar, validar };
 })();

@@ -18,8 +18,14 @@
 <h1>Reserva para futuros agentes</h1>
 <div class="fila" id="reserva"></div>
 
+<h1>Director</h1>
+<div class="fila" id="director"></div>
+
 <h1>Animación (andar)</h1>
 <div class="fila" id="animada"></div>
+
+<h1>Animación (comer)</h1>
+<div class="fila" id="comiendo"></div>
 
 <script src="sprites.js"></script>
 <script>
@@ -38,11 +44,15 @@ todos.forEach(p => {
   ZC.pintar(crear(p, destino), ZC.fotograma(p, 'quieto', 0), p.paleta, 0, 0);
 });
 
-const animados = todos.map(p => ({ p, ctx: crear(p, 'animada') }));
+ZC.pintar(crear(ZC.DIRECTOR, 'director'), ZC.fotograma(ZC.DIRECTOR, 'quieto', 0), ZC.DIRECTOR.paleta, 0, 0);
+
+const animados = [...todos, ZC.DIRECTOR].map(p => ({ p, ctx: crear(p, 'animada'), ctxComer: crear(p, 'comiendo') }));
 const dibujar = t => {
-  animados.forEach(({ p, ctx }) => {
+  animados.forEach(({ p, ctx, ctxComer }) => {
     ctx.clearRect(0, 0, 16, 24);
     ZC.pintar(ctx, ZC.fotograma(p, 'andar', Math.floor(t / 200)), p.paleta, 0, 0);
+    ctxComer.clearRect(0, 0, 16, 24);
+    ZC.pintar(ctxComer, ZC.fotograma(p, 'comer', Math.floor(t / 500)), p.paleta, 0, 0);
   });
   requestAnimationFrame(dibujar);
 };
