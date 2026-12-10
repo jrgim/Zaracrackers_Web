@@ -152,9 +152,10 @@ const fotograma = (personaje, anim, n) => {
   if (anim === 'leer' && i) return retocar(s, [15, 16].flatMap(f => [6, 7, 8].map(c => [f, c, 'W'])));
   if (anim === 'comer' && i === 1) return retocar(s, [[17, 2, 'J'], [17, 13, 'J'], [11, 4, 'S'], [11, 11, 'S'],
     ...[5, 6, 7, 8, 9, 10].flatMap(c => [[9, c, 'T'], [10, c, 'F']])]);
-  if (anim === 'comer') return retocar(s, i ? [[9, 5, 'S'], [9, 6, 'S'], [9, 7, 'M'], [9, 8, 'M'], [9, 9, 'S'], [9, 10, 'S']]
-    : [[17, 2, 'J'], [17, 13, 'J'], [16, 5, 'S'], [16, 10, 'S'],
-      ...[6, 7, 8, 9].flatMap(c => [[15, c, 'T'], [16, c, 'F'], [17, c, 'T']])]);
+  if (anim === 'comer' && i === 0) return retocar(s, [[17, 2, 'J'], [17, 13, 'J'], [16, 5, 'S'], [16, 10, 'S'],
+    ...[6, 7, 8, 9].flatMap(c => [[15, c, 'T'], [16, c, 'F'], [17, c, 'T']])]);
+  // masticando: boca abierta (filas 9-10, cols 7-8), distinta de la base en todos los sprites
+  if (anim === 'comer') return retocar(s, [[9, 5, 'S'], [9, 6, 'S'], [9, 7, 'M'], [9, 8, 'M'], [9, 9, 'S'], [9, 10, 'S'], [10, 7, 'M'], [10, 8, 'M']]);
   return s;
 };
 
