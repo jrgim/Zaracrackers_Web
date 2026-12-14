@@ -186,5 +186,5 @@ const validar = () => {
   return errores;
 };
 
-globalThis.ZC = { PERSONAJES, DIRECTOR, RESERVA, ASIGNACION, becario, fotograma, pintar, validar };
+globalThis.ZC = Object.assign(globalThis.ZC || {}, { PERSONAJES, DIRECTOR, RESERVA, ASIGNACION, becario, fotograma, pintar, validar });
 })();

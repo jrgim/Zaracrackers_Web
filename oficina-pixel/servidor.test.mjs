@@ -41,5 +41,13 @@ test('mismo tipo: gana el más reciente', () => {
   assert.ok(Math.abs(r[0].desde - (ahora - 1000)) < 500); // el sistema de archivos redondea la hora
 });
 test('más de 24 h no aparece', () => eq(escanear(proyecto([{ id: '1', tipo: 'boletin', edadMs: 25 * 3600_000 }]), ahora).length, 0));
+test('herramienta tapada por líneas grandes sigue viéndose', () => {
+  const dir = proyecto([{ id: '1', tipo: 'boletin' }]);
+  const f = path.join(dir, 's1', 'subagents', 'agent-1.jsonl');
+  const usa = '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Bash"}]}}\n';
+  const resultado = '{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1"}]}}\n';
+  fs.writeFileSync(f, usa + resultado + `{"type":"attachment","x":"${'a'.repeat(100_000)}"}\n`); // como los adjuntos de Claude Code
+  eq(escanear(dir, Date.now())[0].estado, 'descargando');
+});
 test('no filtra contenido', () =>
   eq(Object.keys(escanear(proyecto([{ id: '1', tipo: 'boletin' }]), ahora)[0]).sort(), ['desde', 'estado', 'herramienta', 'tipo']));

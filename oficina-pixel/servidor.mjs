@@ -10,10 +10,10 @@ const COLA = 65536;
 
 export const carpetaProyecto = (ruta) => ruta.replace(/[^a-zA-Z0-9]/g, '-');
 
-function leerCola(fichero, tamano) {
+function leerCola(fichero, tamano, cola) {
   const fd = fs.openSync(fichero, 'r');
   try {
-    const inicio = Math.max(0, tamano - COLA);
+    const inicio = Math.max(0, tamano - cola);
     const buf = Buffer.alloc(tamano - inicio);
     return buf.toString('utf8', 0, fs.readSync(fd, buf, 0, buf.length, inicio)); // pudo encoger entre stat y lectura
   } finally {
@@ -54,7 +54,12 @@ export function escanear(dirProyecto, ahoraMs) {
         const meta = leerMeta(fichero);
         const tipo = meta.agentType || 'desconocido';
         if (porTipo.get(tipo)?.desde >= mtimeMs) continue;
-        const { estado, herramienta } = calcularEstado({ meta, lineas: parsearLineas(leerCola(fichero, size)), mtimeMs, ahoraMs });
+        // Claude Code mete líneas de decenas de KB (adjuntos, peticiones) tras cada herramienta: si en el trozo
+        // leído no hay ninguna («pensando»), se lee uno 4 veces mayor hasta encontrarla o llegar al principio.
+        let cola = COLA, r;
+        do r = calcularEstado({ meta, lineas: parsearLineas(leerCola(fichero, size, cola)), mtimeMs, ahoraMs });
+        while (r.estado === 'pensando' && cola < size && (cola *= 4));
+        const { estado, herramienta } = r;
         porTipo.set(tipo, { tipo, estado, herramienta, desde: mtimeMs });
       } catch {
         // el fichero pudo desaparecer a mitad de lectura: se salta
