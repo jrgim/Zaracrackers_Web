@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Avatares pixel art · Zaracrackers</title>
+<style>
+  body { margin: 0; padding: 2rem; background: #0F0B1E; color: #eee; font-family: system-ui, sans-serif; }
+  h1 { color: #a78bfa; font-size: 1.4rem; }
+  .fila { display: flex; flex-wrap: wrap; gap: 2rem; }
+  figure { margin: 0; text-align: center; }
+  canvas { width: 128px; height: 192px; image-rendering: pixelated; background: #1a1430; border: 2px solid #6D28D9; }
+  figcaption { margin-top: .5rem; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Avatares (16×24 px, ampliados ×8)</h1>
+<div class="fila" id="equipo"></div>
+<h1>Reserva para futuros agentes</h1>
+<div class="fila" id="reserva"></div>
+
+<h1>Director</h1>
+<div class="fila" id="director"></div>
+
+<h1>Animación (andar)</h1>
+<div class="fila" id="animada"></div>
+
+<h1>Animación (comer)</h1>
+<div class="fila" id="comiendo"></div>
+
+<script src="sprites.js"></script>
+<script>
+const todos = [...Object.values(ZC.PERSONAJES), ...ZC.RESERVA];
+
+function crear(p, destino) {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 16, height: 24 });
+  const fig = document.createElement('figure');
+  fig.append(canvas, Object.assign(document.createElement('figcaption'), { textContent: p.nombre }));
+  document.getElementById(destino).append(fig);
+  return canvas.getContext('2d');
+}
+
+todos.forEach(p => {
+  const destino = ZC.RESERVA.includes(p) ? 'reserva' : 'equipo';
+  ZC.pintar(crear(p, destino), ZC.fotograma(p, 'quieto', 0), p.paleta, 0, 0);
+});
+
+ZC.pintar(crear(ZC.DIRECTOR, 'director'), ZC.fotograma(ZC.DIRECTOR, 'quieto', 0), ZC.DIRECTOR.paleta, 0, 0);
+
+const animados = [...todos, ZC.DIRECTOR].map(p => ({ p, ctx: crear(p, 'animada'), ctxComer: crear(p, 'comiendo') }));
+const dibujar = t => {
+  animados.forEach(({ p, ctx, ctxComer }) => {
+    ctx.clearRect(0, 0, 16, 24);
+    ZC.pintar(ctx, ZC.fotograma(p, 'andar', Math.floor(t / 200)), p.paleta, 0, 0);
+    ctxComer.clearRect(0, 0, 16, 24);
+    ZC.pintar(ctxComer, ZC.fotograma(p, 'comer', Math.floor(t / 500)), p.paleta, 0, 0);
+  });
+  requestAnimationFrame(dibujar);
+};
+requestAnimationFrame(dibujar);
+
+console.log(ZC.validar());
+</script>
+</body>
+</html>

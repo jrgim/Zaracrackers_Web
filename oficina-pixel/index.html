@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oficina pixel · Zaracrackers</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #0F0B1E; color: #fff; font: 13px/1.4 ui-monospace, Consolas, monospace; }
+  body { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-bottom: 8px; }
+  #aviso { align-self: stretch; padding: 6px; text-align: center; font: bold 14px system-ui, sans-serif; background: #E63946; }
+  #aviso.morado { background: #6D28D9; }
+  #simular { margin-top: 8px; font: bold 14px ui-monospace, Consolas, monospace; color: #fff; background: #6D28D9; padding: 6px 14px;
+    border: 3px solid #fff; box-shadow: 4px 4px 0 #E63946; cursor: pointer; }
+  #simular:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #E63946; }
+  #mundo { position: relative; }
+  canvas { display: block; image-rendering: pixelated; }
+  #marca-sim { position: absolute; top: 6px; left: 6px; padding: 2px 8px; background: #E63946; font-weight: bold; letter-spacing: 2px; }
+  #info { position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap; padding: 2px 6px;
+    background: #fff; color: #0F0B1E; border: 2px solid #0F0B1E; font-size: 12px; }
+  #leyenda { list-style: none; margin: 0; padding: 0 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; max-width: 960px; }
+</style>
+</head>
+<body>
+<div id="aviso" role="status" hidden></div>
+<button id="simular" type="button">Simular</button>
+<div id="mundo"><canvas id="lienzo"></canvas><div id="marca-sim" hidden>SIMULACIÓN</div><div id="info" hidden></div></div>
+<ul id="leyenda"></ul>
+<script src="sprites.js"></script>
+<script>
+const W = 480, H = 360, CX = 240, CY = 190, R = 165, RI = 70, VEL = 40;
+const MARCA = ['#E63946', '#1D4ED8', '#6D28D9'];
+const lienzo = document.getElementById('lienzo'), ctx = lienzo.getContext('2d');
+const aviso = document.getElementById('aviso'), boton = document.getElementById('simular');
+const marcaSim = document.getElementById('marca-sim'), leyenda = document.getElementById('leyenda');
+let k = 1; // aumento entero del lienzo
+const ajustar = () => {
+  k = Math.max(1, Math.floor(Math.min(innerWidth / W, (innerHeight - 130) / H)));
+  lienzo.width = W * k; lienzo.height = H * k;
+};
+addEventListener('resize', ajustar); ajustar();
+
+// Geometría: vértice i a -90+72i grados (vértice arriba); la sala del lado l va del vértice l al l+1.
+const rad = g => g * Math.PI / 180;
+const vert = (radio, i) => [CX + radio * Math.cos(rad(-90 + 72 * i)), CY + radio * Math.sin(rad(-90 + 72 * i))];
+const APO = RI * Math.cos(rad(36)); // distancia del centro a las paredes de la sala común
+// punto de la sala del lado l: a = distancia al centro hacia fuera, s = desplazamiento a lo largo de la pared
+const punto = (l, a, s) => { const g = rad(-54 + 72 * l), c = Math.cos(g), n = Math.sin(g); return [CX + c * a - n * s, CY + n * a + c * s]; };
+const SALAS = ['abierta', 'cocina', 'entrada', 'bano', 'despachos'];
+const PUERTA = Object.fromEntries(SALAS.map((s, l) => [s, punto(l, APO, 0)]));
+const HUB = [240, 170];
+const salaDe = (x, y) => {
+  const l = Math.floor(((Math.atan2(y - CY, x - CX) * 180 / Math.PI + 450) % 360) / 72);
+  const [ux, uy] = punto(l, 1, 0);
+  return (x - CX) * (ux - CX) + (y - CY) * (uy - CY) < APO - 0.5 ? 'comun' : SALAS[l];
+};
+
+const sitio = (sala, [x, y], extra) => ({ sala, x: Math.round(x), y: Math.round(y), ...extra });
+const conPantalla = s => ({ ...s, pantalla: [s.x - 6, s.y - 36] });
+const EQUIPO = Object.entries(ZC.ASIGNACION); // [tipo, id] en el orden de ASIGNACION
+const CUBICULOS = EQUIPO.map((_, i) => conPantalla(sitio('despachos', punto(4, 88, (i - (EQUIPO.length - 1) / 2) * 44))));
+const MESAS = [0, 1, 2, 3].map(j => conPantalla(sitio('abierta', punto(0, 90, -40 + 30 * j))));
+const [MX, MY] = punto(1, 92, 0).map(Math.round); // mesa de la cocina
+const SILLAS = [[MX - 14, MY + 2], [MX + 14, MY + 2], [MX, MY + 12]].map(p => sitio('cocina', p));
+const SOFAS = [[240, 190], [220, 207], [260, 207]].map(p => sitio('comun', p));
+const ASEOS = [20, 48, -30].map(s => sitio('bano', punto(3, 105, s))); // 2 cabinas y el lavabo
+const PASEO = [[212, 160], [268, 160], [268, 234], [212, 234]].map(p => sitio('comun', p));
+const EXTRAS = [[200, 225], [280, 225], [225, 238], [255, 238]];
+const extra = [];
+const sitioExtra = j => extra[j] ??= sitio('comun', [EXTRAS[j % 4][0] + 4 * Math.floor(j / 4), EXTRAS[j % 4][1]]);
+const SALIDA = sitio('entrada', [240, 319]);
+
+// ---------- fondo estático (se pinta una vez) ----------
+const fondo = document.createElement('canvas'); fondo.width = W; fondo.height = H;
+const g = fondo.getContext('2d');
+const rect = (c, x, y, w, h, color) => { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), w, h); };
+const camino = pts => { g.beginPath(); pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); };
+const suelo = (pts, color) => {
+  g.save(); camino(pts); g.clip();
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  for (let y = Math.floor(Math.min(...ys)) & ~1; y < Math.max(...ys); y += 2)
+    for (let x = Math.floor(Math.min(...xs)) & ~1; x < Math.max(...xs); x += 2) rect(g, x, y, 2, 2, color(x, y));
+  g.restore();
+};
+rect(g, 0, 0, W, H, '#0F0B1E'); // opaco: cada frame se copia encima sin borrar
+const SUELOS = {
+  abierta: (x, y) => (x + y) % 12 === 0 && x % 4 === 0 ? '#34508f' : '#27407a', // moqueta azul
+  cocina: (x, y) => (Math.floor(x / 8) + Math.floor(y / 8)) % 2 ? '#bfae8e' : '#d9cdb4',
+  entrada: (x, y) => (Math.floor(x / 8) + Math.floor(y / 8)) % 2 ? '#1a1a1a' : '#f2f2f2', // damero
+  bano: (x, y) => x % 12 === 0 || y % 12 === 0 ? '#b4c8d0' : '#dbe9ee',
+  despachos: (x, y) => { const f = Math.floor(y / 6); return (x + f * 10) % 30 === 0 ? '#5e3b20' : f % 2 ? '#8a5a32' : '#7d5130'; },
+};
+SALAS.forEach((s, l) => suelo([vert(RI, l), vert(R, l), vert(R, l + 1), vert(RI, l + 1)], SUELOS[s]));
+suelo([0, 1, 2, 3, 4].map(i => vert(RI, i)), (x, y) => { const f = Math.floor(y / 6); return (x + f * 8) % 24 === 0 ? '#2e2250' : f % 2 ? '#3d2e66' : '#382a5e'; });
+
+const planta = (x, y) => { rect(g, x - 3, y - 4, 6, 4, '#8a4b2a'); rect(g, x - 4, y - 10, 8, 6, '#2f8f4a'); rect(g, x - 2, y - 13, 4, 4, '#2f8f4a'); rect(g, x - 2, y - 9, 2, 2, '#5fcf7a'); };
+const estanteria = (x, y) => {
+  rect(g, x - 8, y - 12, 16, 12, '#5a3a1e');
+  [0, 1].forEach(f => [0, 1, 2, 3, 4].forEach(i => rect(g, x - 7 + i * 3, y - 11 + f * 6, 2, 5, [...MARCA, '#d9a25b', '#5aa04a'][(i + f * 2) % 5])));
+};
+const cuadro = (x, y, c) => { rect(g, x - 5, y - 4, 10, 8, '#d9a25b'); rect(g, x - 4, y - 3, 8, 6, c); rect(g, x - 2, y, 4, 2, '#f4f4f4'); };
+const caja = (x, y, w, h, c, borde) => { rect(g, x - w / 2, y - h / 2, w, h, c); if (borde) rect(g, x - w / 2, y - h / 2, w, 1, borde); };
+
+// Despachos: un cubículo por persona, separados por tabiques cortos
+CUBICULOS.forEach((c, i) => {
+  caja(c.x, c.y - 25, 22, 6, '#5a3d20', '#7a5530'); rect(g, c.x - 6, c.y - 36, 12, 8, '#05030c');
+  if (i) { const m = CUBICULOS[i - 1]; rect(g, (m.x + c.x) / 2, (m.y + c.y) / 2 - 36, 2, 40, '#4a3f7a'); }
+});
+estanteria(...punto(4, 122, -60)); estanteria(...punto(4, 124, 66)); planta(...punto(4, 72, -40));
+// Oficina abierta: 4 mesas de reserva
+MESAS.forEach(m => { caja(m.x, m.y - 25, 22, 6, '#c8c8d0', '#e8e8f0'); rect(g, m.x - 6, m.y - 36, 12, 8, '#05030c'); });
+planta(...punto(0, 70, -30)); planta(...punto(0, 120, 74)); cuadro(...punto(0, 128, -20), '#E63946');
+// Cocina: encimera junto a la pared, nevera, cafetera y mesa con 3 sillas
+for (let s = -56; s <= 60; s += 6) caja(...punto(1, 125, s), 8, 8, '#9aa0aa', '#c8ced8');
+caja(...punto(1, 122, -72), 12, 16, '#e8eef2', '#ffffff'); rect(g, ...punto(1, 118, -76), 1, 5, '#555');
+const [cx, cy] = punto(1, 125, 36); rect(g, cx - 3, cy - 5, 6, 7, '#222'); rect(g, cx - 1, cy - 3, 2, 2, '#E63946');
+caja(MX, MY - 4, 18, 10, '#7a4a22', '#9a6a3a');
+SILLAS.forEach(s => caja(s.x, s.y - 2, 6, 5, '#5a3a1e'));
+planta(...punto(1, 72, 40));
+// Entrada: recepción, plantas y felpudo de la puerta exterior
+caja(195, 288, 32, 8, '#5a3d20', '#7a5530'); rect(g, 200, 280, 10, 6, '#05030c'); rect(g, 201, 281, 8, 4, '#1D4ED8');
+planta(165, 312); planta(315, 312); cuadro(285, 262, '#6D28D9'); rect(g, 230, 312, 20, 6, '#E63946');
+// Baño: 2 cabinas con su inodoro y lavabo
+ASEOS.slice(0, 2).forEach(c => {
+  rect(g, c.x - 12, c.y - 22, 18, 2, '#4a3f7a'); rect(g, c.x - 12, c.y + 3, 18, 2, '#4a3f7a');
+  rect(g, c.x - 11, c.y - 14, 5, 8, '#f4f4f4');
+});
+const lav = ASEOS[2]; rect(g, lav.x - 15, lav.y - 12, 6, 8, '#f4f4f4'); rect(g, lav.x - 14, lav.y - 10, 4, 4, '#9fd0e8'); planta(...punto(3, 70, -40));
+// Sala común: logo en el suelo, sofás en U, mesa baja con taza, plantas, sillas extra
+g.font = 'bold 18px monospace'; g.textAlign = 'center'; g.fillStyle = '#6D28D9'; g.fillText('ZC', 240, 150);
+rect(g, 226, 183, 28, 7, '#6D28D9'); rect(g, 216, 190, 7, 26, '#6D28D9'); rect(g, 257, 190, 7, 26, '#6D28D9');
+rect(g, 226, 183, 28, 2, '#4c1d95'); rect(g, 216, 190, 2, 26, '#4c1d95'); rect(g, 262, 190, 2, 26, '#4c1d95');
+rect(g, 233, 198, 14, 7, '#5a3d20'); rect(g, 243, 199, 3, 3, '#f4f4f4');
+planta(196, 176); planta(284, 176); EXTRAS.forEach(([x, y]) => caja(x, y - 2, 6, 5, '#5a3a1e'));
+
+// Paredes: 4 px con el borde superior más claro; huecos de puerta de 14 px (16 la exterior)
+const pared = (a, b, hueco = 0) => {
+  const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = Math.hypot(b[0] - a[0], b[1] - a[1]), f = hueco / 2 / d;
+  const tramos = hueco ? [[a, [m[0] - (b[0] - a[0]) * f, m[1] - (b[1] - a[1]) * f]], [[m[0] + (b[0] - a[0]) * f, m[1] + (b[1] - a[1]) * f], b]] : [[a, b]];
+  for (const [p, q] of tramos) [[4, '#2a2245', 0], [1, '#4a3f7a', -2]].forEach(([w, c, dy]) => {
+    g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(p[0], p[1] + dy); g.lineTo(q[0], q[1] + dy); g.stroke();
+  });
+};
+for (let l = 0; l < 5; l++) {
+  pared(vert(R, l), vert(R, l + 1), l === 2 ? 16 : 0);
+  pared(vert(RI, l), vert(RI, l + 1), 14);
+  pared(vert(RI, l), vert(R, l));
+}
+rect(g, 232, 321, 16, 3, '#7a4a22'); // umbral de la puerta exterior
+
+// ---------- personajes ----------
+const entes = new Map(); // clave (id del equipo, 'director' o tipo de reserva) -> personaje en escena
+window.__oficina = Object.freeze({ entes });
+
+// Ruta sin atravesar paredes: puerta de la sala de origen -> sala común -> puerta de la sala destino -> destino.
+const irA = (e, s) => {
+  if (e.meta === s) return;
+  e.meta = s;
+  const o = salaDe(e.x, e.y), ruta = [];
+  if (o !== s.sala) {
+    if (o !== 'comun') ruta.push(PUERTA[o]);
+    ruta.push(HUB);
+    if (s.sala !== 'comun') ruta.push(PUERTA[s.sala]);
+  }
+  e.ruta = [...ruta, [s.x, s.y]];
+};
+const FASES = { cocina: [SILLAS, 6], comun: [SOFAS, 8], bano: [ASEOS, 4] };
+const fase = (e, f) => { e.fase = f; e.espera = FASES[f][1]; irA(e, FASES[f][0][e.i]); };
+const colocar = e => { [e.x, e.y] = e.ruta.at(-1); e.ruta = []; };
+
+EQUIPO.forEach(([tipo, id], i) => {
+  const e = { p: ZC.PERSONAJES[id], agente: tipo, estado: 'libre', equipo: true, i, x: 0, y: 0, ruta: [] };
+  fase(e, i % 2 ? 'comun' : 'cocina'); e.espera += i * 2; colocar(e); // desfase entre personas
+  entes.set(id, e);
+});
+const director = { p: ZC.DIRECTOR, director: true, estado: 'paseando', punto: 0, espera: 2, x: 0, y: 0, ruta: [] };
+irA(director, PASEO[0]); colocar(director); entes.set('director', director);
+
+const recibir = lista => {
+  const estadoDe = t => lista.find(a => a.tipo === t)?.estado ?? 'libre';
+  const vivos = [...entes.values()];
+  for (const e of vivos) if (e.equipo) {
+    const antes = e.estado; e.estado = estadoDe(e.agente);
+    e.herramienta = lista.find(a => a.tipo === e.agente)?.herramienta;
+    if (e.estado !== 'libre') irA(e, CUBICULOS[e.i]);
+    else if (antes !== 'libre') fase(e, 'cocina');
+  }
+  for (const a of lista) {
+    if (a.tipo in ZC.ASIGNACION || a.estado === 'libre') continue;
+    let e = entes.get(a.tipo);
+    if (!e) {
+      let n = 0; while (vivos.some(o => o.n === n)) n++; // índice libre más bajo: la mascota vuelve a salir
+      e = { p: ZC.becario(n), n, agente: a.tipo, x: SALIDA.x, y: SALIDA.y, ruta: [] };
+      entes.set(a.tipo, e); vivos.push(e);
+    }
+    e.estado = a.estado; e.herramienta = a.herramienta;
+    if (e.sale || e.asiento === undefined) {
+      let s = 0; while (vivos.some(o => o !== e && !o.sale && o.asiento === s)) s++;
+      e.sale = false; e.asiento = s;
+    }
+    irA(e, e.asiento < MESAS.length ? MESAS[e.asiento] : sitioExtra(e.asiento - MESAS.length));
+  }
+  for (const [t, e] of entes) if (e.n !== undefined && !e.sale && estadoDe(t) === 'libre') { e.sale = true; e.estado = 'libre'; irA(e, SALIDA); }
+};
+
+// ---------- conexión en vivo y simulación ----------
+const SIN_VIVO = 'Sin conexión en vivo: pulsa Simular para ver un ejemplo';
+const avisar = (texto, morado) => { aviso.textContent = texto; aviso.classList.toggle('morado', !!morado); aviso.hidden = !texto; };
+let conectado = false, simulacion = null, ultima = [];
+if (location.protocol.startsWith('http')) {
+  const fuente = new EventSource('/eventos');
+  fuente.onopen = () => { conectado = true; avisar(''); };
+  fuente.onerror = () => conectado ? avisar('Sin conexión con el servidor') : avisar(SIN_VIVO, true);
+  fuente.onmessage = m => { ultima = JSON.parse(m.data); if (!simulacion) recibir(ultima); };
+} else avisar(SIN_VIVO, true);
+
+// [segundoInicio, tipo, estado]; cada tipo sigue en su último tramo empezado (ordenados por inicio dentro de cada tipo)
+const GUION = [
+  [0, 'vigia-recolector', 'descargando'], [12, 'vigia-recolector', 'libre'],
+  [12, 'vigia-analista', 'pensando'], [16, 'vigia-analista', 'leyendo'], [24, 'vigia-analista', 'escribiendo'], [34, 'vigia-analista', 'libre'],
+  [34, 'boletin', 'pensando'], [37, 'boletin', 'leyendo'], [42, 'boletin', 'escribiendo'], [52, 'boletin', 'libre'],
+  [5, 'Explore', 'leyendo'], [20, 'Explore', 'libre'],
+  [8, 'web-fetch', 'descargando'], [15, 'web-fetch', 'libre'],
+];
+const listaGuion = s => {
+  const est = {};
+  for (const [ini, tipo, estado] of GUION) if (ini <= s) est[tipo] = estado;
+  return Object.entries(est).filter(([, e]) => e !== 'libre').map(([tipo, estado]) => ({ tipo, estado, herramienta: null, desde: null }));
+};
+boton.addEventListener('click', () => {
+  if (simulacion) { clearInterval(simulacion); simulacion = null; recibir(ultima); }
+  else { let s = 0; const paso = () => recibir(listaGuion(s++ % 60)); paso(); simulacion = setInterval(paso, 1000); }
+  boton.textContent = simulacion ? 'Parar simulación' : 'Simular';
+  marcaSim.hidden = !simulacion;
+});
+
+// ---------- bucle ----------
+const mover = (e, dt) => {
+  if (e.ruta.length && dt > 1) colocar(e); // la pestaña estuvo dormida: directo al destino
+  let paso = VEL * dt;
+  while (paso > 0 && e.ruta.length) {
+    const [tx, ty] = e.ruta[0], dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy);
+    if (Math.abs(dx) > 0.01) e.espejo = dx < 0;
+    if (d <= paso) { e.x = tx; e.y = ty; e.ruta.shift(); paso -= d; } else { e.x += dx / d * paso; e.y += dy / d * paso; paso = 0; }
+  }
+  e.camina = e.ruta.length > 0;
+};
+const pensar = (e, dt) => {
+  if (e.camina || !(e.director || (e.equipo && e.estado === 'libre')) || (e.espera -= dt) > 0) return;
+  if (e.director) { e.punto = (e.punto + 1) % 4; e.espera = 2 + 2 * Math.random(); irA(e, PASEO[e.punto]); }
+  else fase(e, e.fase === 'comun' && Math.random() < 0.25 ? 'bano' : e.fase === 'cocina' ? 'comun' : 'cocina');
+};
+const animacion = e => {
+  if (e.camina) return 'andar';
+  if (e.equipo && e.estado === 'libre') return e.fase === 'cocina' ? 'comer' : 'quieto';
+  if (['descargando', 'escribiendo', 'trabajando'].includes(e.estado)) return 'teclear';
+  return e.estado === 'leyendo' ? 'leer' : 'quieto';
+};
+const COLOR_PANTALLA = { descargando: '#1D4ED8', escribiendo: '#6D28D9', leyendo: '#5b6b8a', trabajando: '#3b7dd8', pensando: '#2a2a40' };
+const pantalla = (e, t) => {
+  const [x, y] = e.meta.pantalla;
+  rect(ctx, x + 1, y + 1, 10, 6, COLOR_PANTALLA[e.estado]);
+  if (e.estado === 'descargando') rect(ctx, x + 2, y + 3, 1 + Math.floor(t / 80) % 8, 2, '#fff');
+  if (e.estado === 'escribiendo') for (let n = 0; n <= Math.floor(t / 150) % 3; n++) rect(ctx, x + 2, y + 2 + n * 2, 3 + (n * 3) % 6, 1, '#fff');
+};
+const dibujarEnte = (e, t) => {
+  const anim = animacion(e), x = Math.round(e.x) - 8, y = Math.round(e.y) - 24; // ancla: pies
+  ZC.pintar(ctx, ZC.fotograma(e.p, anim, Math.floor(t / (anim === 'comer' ? 350 : e.estado === 'escribiendo' ? 100 : 200))), e.p.paleta, x, y, e.espejo);
+  if (!e.camina && e.estado === 'pensando') { // bocadillo «…»
+    rect(ctx, x + 11, y - 7, 11, 7, '#fff');
+    [13, 16, 19].forEach(dx => rect(ctx, x + dx, y - 3, 2, 2, '#0F0B1E'));
+  }
+};
+// Nombres sobre la cabeza; si dos se solapan, la de abajo baja hasta quedar libre.
+const nombres = lista => {
+  ctx.font = '10px ui-monospace, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const puestas = [];
+  for (const e of lista) {
+    const w = Math.ceil(ctx.measureText(e.p.nombre).width) + 4, x = Math.round(e.x) - w / 2;
+    let y = Math.round(e.y) - (e.meta?.pantalla && !e.camina ? 49 : 37); // en la mesa, por encima del monitor
+    for (let choca = true; choca;) {
+      const o = puestas.find(o => x < o.x + o.w && o.x < x + w && y < o.y + 12 && o.y < y + 12);
+      choca = !!o; if (o) y = o.y + 12;
+    }
+    puestas.push({ x, y, w });
+    rect(ctx, x, y, w, 12, 'rgba(15, 11, 30, .8)'); ctx.fillStyle = '#fff'; ctx.fillText(e.p.nombre, Math.round(e.x), y + 1);
+  }
+};
+const HACIENDO = { cocina: 'comiendo', comun: 'en el sofá', bano: 'en el baño' };
+const describir = e => e.director ? `Director · ${e.camina ? 'paseando' : 'mirando'}`
+  : e.equipo && e.estado === 'libre' ? `${e.p.nombre} · libre · ${e.camina ? 'caminando' : HACIENDO[e.fase]}`
+  : `${e.p.nombre} · ${e.agente} · ${e.sale ? 'se va' : e.estado}${e.herramienta ? ` (${e.herramienta})` : ''}`;
+// Viñeta al pasar el ratón: el personaje cuyo dibujo (16×24 sobre los pies) está bajo el puntero; gana el de delante.
+const info = document.getElementById('info');
+let raton = null;
+lienzo.addEventListener('mousemove', ev => { const r = lienzo.getBoundingClientRect(); raton = [(ev.clientX - r.left) / k, (ev.clientY - r.top) / k]; });
+lienzo.addEventListener('mouseleave', () => { raton = null; });
+const mostrarInfo = porY => {
+  const e = raton && porY.findLast(e => Math.abs(raton[0] - e.x) <= 8 && raton[1] <= e.y && raton[1] >= e.y - 24);
+  info.hidden = !e;
+  if (!e) return;
+  info.textContent = describir(e);
+  info.style.left = `${Math.round(e.x) * k}px`; info.style.top = `${(Math.round(e.y) - 26) * k}px`;
+};
+let textoLeyenda = '';
+const actualizarLeyenda = lista => {
+  const lineas = lista.map(e => e.director ? 'Director · paseando' : `${e.p.nombre} · ${e.agente} · ${e.estado}`);
+  if (lineas.join('\n') === textoLeyenda) return;
+  textoLeyenda = lineas.join('\n');
+  leyenda.replaceChildren(...lineas.map(l => Object.assign(document.createElement('li'), { textContent: l })));
+};
+
+let antes = performance.now();
+const bucle = t => {
+  const dt = Math.max(0, (t - antes) / 1000); antes = t;
+  for (const [clave, e] of entes) {
+    mover(e, dt); pensar(e, dt);
+    if (e.sale && !e.camina) entes.delete(clave);
+  }
+  ctx.setTransform(k, 0, 0, k, 0, 0); ctx.imageSmoothingEnabled = false; // misma conversión para fondo, sprites y nombres
+  ctx.drawImage(fondo, 0, 0);
+  for (let l = 0; l < 5; l++) [0.25, 0.75].forEach((f, j) => { // pantallas de pared de la sala común
+    const [ax, ay] = vert(RI, l), [bx, by] = vert(RI, l + 1);
+    const x = ax + (bx - ax) * f, y = ay + (by - ay) * f, d = Math.hypot(CX - x, CY - y);
+    const px = x + (CX - x) / d * 5, py = y + (CY - y) / d * 5;
+    rect(ctx, px - 5, py - 3, 10, 6, '#05030c');
+    rect(ctx, px - 4, py - 2, 8, 1 + Math.floor(t / 250 + l + j) % 4, MARCA[Math.floor(t / 900 + l * 2 + j) % 3]);
+  });
+  const lista = [...entes.values()];
+  for (const e of lista) if (!e.camina && !e.sale && e.meta?.pantalla && e.estado !== 'libre') pantalla(e, t);
+  const porY = [...lista].sort((a, b) => a.y - b.y);
+  porY.forEach(e => dibujarEnte(e, t));
+  nombres(porY);
+  mostrarInfo(porY);
+  actualizarLeyenda(lista);
+  requestAnimationFrame(bucle);
+};
+requestAnimationFrame(bucle);
+</script>
+</body>
+</html>

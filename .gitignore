@@ -1,0 +1,4 @@
+.env
+servidor-mcp/.env
+servidor-mcp/.venv/
+cves/datos/
