@@ -1,0 +1,25 @@
+ZARACRACKERS - web (proyecto ficticio)
+
+COMO ABRIRLA
+1. Descomprime el ZIP (importante: no abrir los archivos desde dentro del ZIP).
+2. Haz doble clic en index.html. Se abre en el navegador, sin instalar nada.
+   Probada con Chromium.
+
+Opcional, si el navegador limita algo (por ejemplo, el microfono del asistente),
+sirvela en local desde la carpeta descomprimida:
+   python3 -m http.server 8000        (y abre http://localhost:8000)
+
+CONTENIDO
+  index.html       Inicio, con el leon animado (camina con el scroll y ruge al final)
+  acceso.html      Acceso / registro
+  comunidad.html   Panel de comunidad
+  eventos.html     Eventos
+  js/runtime.js    Mini-motor de plantillas (sin dependencias)
+  img/             Logo y las 4 hojas de fotogramas del leon
+
+A TENER EN CUENTA
+- Es una maqueta: formularios, acceso y datos son de ejemplo, no hay servidor.
+- Las tipografias se cargan de Google Fonts; sin internet se usan las del sistema.
+- La voz del asistente depende del navegador.
+- El texto de cada pagina esta en la plantilla que aparece al final del archivo HTML
+  (dentro de la llamada ZC.mount); los estilos, en el <head>.

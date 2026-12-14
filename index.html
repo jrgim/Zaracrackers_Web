@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zaracrackers · Comunidad de ciberseguridad</title>
+<script src="js/runtime.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07080C}
+h1,h2,h3,.serif{font-family:'Libre Baskerville', Baskerville, Georgia, serif}
+html{scroll-behavior:smooth}
+a{color:#B794FF}a:hover{color:#D8C4FF}
+.m{font-family:'JetBrains Mono',monospace}
+.nav-a{color:#B9B4C7;text-decoration:none;font-size:14px;font-weight:500;padding:8px 2px}
+.nav-a:hover{color:#FFFFFF}
+.btn-p{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;background:#7B2CF0;border-radius:10px;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px}
+.btn-p:hover{background:#8C45F5;color:#FFFFFF}
+.btn-s{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border:1px solid #2C2A38;background:rgba(14,14,20,.6);border-radius:10px;color:#ECEAF2;text-decoration:none;font-weight:600;font-size:15px}
+.btn-s:hover{border-color:#7B2CF0;color:#FFFFFF}
+.card{background:#0E0F16;border:1px solid #1E1F2A;border-radius:14px}
+.card:hover{border-color:#3A2C5C}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#B794FF}
+@keyframes zc-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.caret{display:inline-block;width:9px;height:15px;background:#ECEAF2;vertical-align:-2px;margin-left:2px;animation:zc-blink 1s steps(1) infinite}
+@media (prefers-reduced-motion: reduce){.caret{animation:none}}
+@keyframes zc-pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.pulse{animation:zc-pulse 1.1s ease-out infinite}
+.bot-wrap>*{pointer-events:auto}
+.zc-root>section,.zc-root>footer{position:relative;z-index:1}
+.fb{background:rgba(7,8,12,.6);box-shadow:0 0 0 100vmax rgba(7,8,12,.6);clip-path:inset(0 -100vmax)}
+.show-sm{display:none !important}
+.menu-a{display:block;padding:14px 4px;color:#ECEAF2;text-decoration:none;font-size:16px;font-weight:500;border-bottom:1px solid #1A1B24}
+@media (max-width:1080px){.nav-links{gap:18px !important}}
+@media (max-width:900px){.bubble{display:none !important}.hide-sm{display:none !important}.show-sm{display:flex !important}.stage{height:380px !important;flex-basis:100% !important}.hero-in{padding-top:56px !important;padding-bottom:24px !important}}
+@media (max-width:520px){.bot-wrap{right:12px !important;bottom:12px !important;left:12px !important}.bot-panel{width:100% !important;height:min(78vh,560px) !important}.cta-in{padding:28px !important}.nav-cta{padding:10px 12px !important;font-size:13px !important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+class Component extends DCLogic {
+constructor(p) {
+super(p);
+this.setCanvas = (el) => { if (el === this.cv) return; this.stop(); this.cv = el; if (el) this.start(); };
+this.state = { m: 0, n: 0, bx: 900, by: 200 };
+this.MSGS = [
+'Flag capturada.\nWriteup en revisión.',
+'Taller de pentesting web:\ninscripción abierta.',
+'Escaneo autorizado terminado.\nInforme entregado.',
+'Próximo CTF: 19 de diciembre.\nEquipo preparado.'
+];
+this.BOLT = {"o":[[205.0,721.5],[200.0,722.5],[182.0,732.5],[175.0,733.5],[169.5,740.0],[176.5,754.0],[180.5,766.0],[180.0,769.5],[138.0,769.5],[134.5,773.0],[270.5,934.0],[300.0,966.5],[302.0,964.5],[304.5,966.0],[302.5,970.0],[308.0,975.5],[311.0,975.5],[313.5,973.0],[310.5,970.0],[231.5,816.0],[227.5,811.0],[228.0,808.5],[264.0,808.5],[266.5,806.0],[266.5,803.0],[211.5,727.0],[205.0,721.5]],"h":[]};
+this.ROWS = [[0.412,0.449],[0.395,0.449],[0.374,0.436],[0.358,0.428],[0.342,0.416],[0.317,0.407],[0.3,0.391],[0.284,0.383],[0.263,0.37],[0.247,0.362],[0.23,0.35],[0.21,0.704],[0.193,0.716],[0.177,0.79],[0.169,0.811],[0.181,0.811],[0.185,0.802],[0.16,0.782],[0.14,0.774],[0.14,0.778],[0.144,0.786],[0.136,0.79],[0.14,0.802],[0.152,0.807],[0.144,0.798],[0.132,0.922],[0.128,0.959],[0.123,0.975],[0.004,0.992],[0,1],[0,1],[0,1],[0,0.996],[0,0.992],[0,0.992],[0.004,0.992],[0.004,0.984],[0.012,0.947],[0.016,0.959],[0.025,0.967],[0.033,0.971],[0.045,0.971],[0.058,0.971],[0.074,0.967],[0.095,0.959],[0.115,0.947],[0.374,0.93],[0.383,0.893],[0.251,0.815],[0.23,0.852],[0.23,0.877],[0.222,0.889],[0.21,0.893],[0.214,0.893],[0.239,0.885],[0.243,0.872],[0.259,0.856],[0.593,0.84],[0.588,0.815],[0.597,0.782],[0.601,0.782],[0.601,0.778],[0.613,0.761],[0.663,0.716]];
+this.setLion = (el) => { if (el === this.lcv) return; this.lionStop(); this.lcv = el; if (el) this.lionStart(); };
+this.setStage = (el) => { this.stage = el; };
+this.setFinal = (el) => { this.fin = el; };
+Object.assign(this.state, { menuOpen: false, botOpen: false, voice: true, speaking: false, listening: false, draft: '', msgs: [], needTap: false, micOk: false });
+this.botInit();
+}
+componentDidMount() { this.dead = false; this.type(); this.botTimer = setTimeout(() => { if (this.dead || this.state.botOpen || this.state.msgs.length) return; if (window.innerWidth < 640) { this.setState({ teaser: true }); this.teaserT = setTimeout(() => { if (!this.dead) this.setState({ teaser: false }); }, 12000); } else this.openBot(); }, 1400); }
+botInit() {
+this.KB = [
+{ k: ['quien', 'quienes', 'somos', 'sois', 'que es', 'zaracrackers', 'presenta', 'about'], a: 'Zaracrackers es una comunidad de ciberseguridad nacida en Zaragoza. Divulgamos, organizamos charlas, CTF y talleres prácticos de hacking ético, y vamos a congresos como equipo. Nos dirigimos a ingenieros, alumnado de FP y cualquiera con base técnica.', l: 'Conocer al equipo', h: '#nosotros' },
+{ k: ['equipo', 'fundador', 'jorge', 'alex', 'diego', 'quien lo lleva', 'organiza'], a: 'Zaracrackers lo impulsan Jorge, Alex y Diego, con el apoyo de los coordinadores de cada nodo. Puedes escribirles por Discord o en los encuentros mensuales.', l: 'Ver quiénes somos', h: '#nosotros' },
+{ k: ['evento', 'quedada', 'encuentro', 'agenda', 'cuando', 'proxim', 'fecha', 'charla', 'congreso'], a: 'Próximos eventos: encuentro mensual en Zaragoza el 12 de diciembre, CTF interno online el 19 de diciembre y taller de iniciación al pentesting web el 9 de enero.', l: 'Ver agenda', h: '#eventos' },
+{ k: ['ctf', 'equipo ctf', 'flag', 'ranking', 'competi', 'capture', 'reto'], a: 'Competimos en CTF nacionales e internacionales como equipo Zaracrackers y organizamos uno interno cada mes. Hay entrenamientos semanales online y retos de iniciación para quien empieza. El ranking de la temporada 2026 lo lidera n0vak con 4.820 puntos.', l: 'Ver ranking', h: '#ctf' },
+{ k: ['talleres', 'taller', 'formacion', 'curso', 'aprender', 'clase', 'mentor', 'laboratorio'], a: 'Impartimos talleres prácticos en laboratorio: pentesting web, redes, forense y OSINT, entre otros. Todos incluyen objetivos, requisitos previos y ejercicios con solución.', l: 'Qué hacemos', h: '#servicios' },
+{ k: ['unir', ' uno ', 'unete', 'registr', 'cuenta', 'apunt', 'socio', 'miembro', 'entrar', 'alta', 'inscrib', 'participar', 'formar parte'], a: 'Crear la cuenta es gratis y lleva menos de un minuto: eliges alias, nodo y nivel, y aceptas el código ético. Con ella accedes al panel, al ranking y a las inscripciones.', l: 'Crear cuenta', h: 'acceso.html' },
+{ k: ['precio', 'cuesta', 'gratis', 'pagar', 'coste', 'cuota', 'dinero'], a: 'Ser miembro es gratis, y los encuentros mensuales también. Algunos talleres tienen plazas limitadas; el precio, si lo hay, se indica en cada convocatoria.' },
+{ k: ['nodo', 'ciudad', 'madrid', 'mexico', 'latam', 'donde', 'zaragoza', 'america', 'remoto', 'online'], a: 'Tenemos 6 nodos activos. Zaragoza, el nodo fundador, se reúne el primer jueves de cada mes. Madrid y Ciudad de México están en formación, y puedes proponer un nodo en tu ciudad.', l: 'Ver nodos', h: '#nodos' },
+{ k: ['nivel', 'novato', 'empezar', 'principiante', 'requisito', 'saber', 'experiencia', 'junior'], a: 'Presuponemos base técnica en redes, sistemas o programación, pero hay actividades para todos los niveles. Si empiezas, ve primero a los retos de iniciación y al taller de pentesting web.' },
+{ k: ['etica', 'etico', 'legal', 'codigo', 'permiso', 'ilegal', 'normas', 'reglas'], a: 'Solo practicamos hacking ético: sistemas propios o con autorización expresa, en laboratorio o CTF. Las vulnerabilidades se reportan de forma responsable y nunca se explotan contra terceros.', l: 'Código ético', h: '#etica' },
+{ k: ['contacto', 'email', 'correo', 'discord', 'telegram', 'redes', 'github', 'escribir', 'hablar'], a: 'Puedes encontrarnos en Discord, Telegram y GitHub; tienes los enlaces en el pie de página. También puedes venir a cualquier encuentro mensual.' },
+{ k: ['hola', 'buenas', 'hey', 'saludos', 'buenos dias', 'buenas tardes'], a: 'Hola. Pregúntame por quiénes somos, los próximos eventos, el equipo CTF, los talleres o cómo unirte.' },
+{ k: ['gracias', 'genial', 'perfecto', 'vale'], a: 'A ti. Si te surge otra duda, aquí estoy.' }
+];
+this.INTRO = 'Hola, soy Zaracrackers, el león de la comunidad. Somos una comunidad de ciberseguridad nacida en Zaragoza: organizamos charlas, CTF y talleres prácticos de hacking ético para ingenieros, alumnado de FP y cualquiera con base técnica. Pregúntame por los próximos eventos, el equipo CTF o cómo unirte.';
+this.CHIPS = ['¿Quiénes sois?', 'Próximos eventos', '¿Cómo me uno?', 'Equipo CTF', 'Talleres', '¿Cuánto cuesta?'];
+this.toggleMenu = () => this.setState({ menuOpen: !this.state.menuOpen });
+this.closeMenu = () => this.setState({ menuOpen: false });
+this.openBot = () => { this.setState({ botOpen: true, teaser: false }); if (!this.state.msgs.length) this.botSay(this.INTRO); };
+this.closeBot = () => { this.stopVoice(); this.stopMic(); this.setState({ botOpen: false }); };
+this.toggleVoice = () => { const v = !this.state.voice; if (!v) this.stopVoice(); this.setState({ voice: v }); };
+this.onDraft = (e) => this.setState({ draft: e.target.value });
+this.onSend = (e) => { if (e && e.preventDefault) e.preventDefault(); const q = (this.state.draft || '').trim(); if (!q) return; this.setState({ draft: '' }); this.ask(q); };
+this.playIntro = () => { this.setState({ needTap: false }); this.speak(this.INTRO); };
+this.toggleMic = () => { if (this.state.listening) this.stopMic(); else this.startMic(); };
+this.setMsgBox = (el) => { this.msgBox = el; };
+const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
+this.SR = SR || null;
+this.state.micOk = !!this.SR;
+}
+norm(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[¿?¡!.,;:]/g, ' '); }
+answer(q) {
+const n = ' ' + this.norm(q) + ' ';
+let best = null, score = 0;
+for (const it of this.KB) { let s = 0; for (const k of it.k) if (n.indexOf(k) >= 0) s += k.length; if (s > score) { score = s; best = it; } }
+return best || { a: 'Aún no tengo esa respuesta. Puedo contarte quiénes somos, los próximos eventos, el equipo CTF, los talleres, los nodos o cómo unirte.' };
+}
+ask(q) {
+this.setState({ msgs: this.state.msgs.concat({ who: 'user', text: q }) });
+const r = this.answer(q);
+clearTimeout(this.replyT);
+this.replyT = setTimeout(() => { if (!this.dead) this.botSay(r.a, r.l, r.h); }, 420);
+}
+botSay(text, l, h) {
+this.setState({ msgs: this.state.msgs.concat({ who: 'bot', text, l: l || '', h: h || '' }) });
+this.speak(text);
+}
+pickVoice() {
+const ss = window.speechSynthesis; if (!ss) return null;
+const vs = (ss.getVoices() || []).filter(v => /^es/i.test(v.lang));
+if (!vs.length) return null;
+const nat = /natural|neural|online|premium|enhanced|google/i;
+const male = /jorge|pablo|alvaro|álvaro|diego|enrique|raul|raúl|carlos|antonio|jaime|dario|darío|tomas|tomás|arnau|gerardo|male|hombre|masculin/i;
+const score = (v) => (/es[-_]ES/i.test(v.lang) ? 4 : 0) + (nat.test(v.name) ? 3 : 0) + (male.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
+return vs.slice().sort((a, b) => score(b) - score(a))[0];
+}
+speak(text) {
+const ss = typeof window !== 'undefined' && window.speechSynthesis;
+if (!ss || !this.state.voice || typeof SpeechSynthesisUtterance === 'undefined') return;
+try {
+ss.cancel();
+const lion = this.props.lionVoice !== false;
+const v = this.pickVoice();
+const parts = text.match(/[^.!?:;]+[.!?:;]*\s*/g) || [text];
+const total = parts.length;
+let started = false;
+const utts = parts.map((p, i) => {
+const u = new SpeechSynthesisUtterance(p.trim());
+u.lang = (v && v.lang) || 'es-ES'; if (v) u.voice = v;
+const last = /[?]\s*$/.test(p);
+u.rate = lion ? 0.94 + (i % 2 ? 0.02 : -0.01) : 1.0;
+u.pitch = lion ? (last ? 0.86 : 0.76 + (i % 3) * 0.03) : 1.0;
+u.volume = 1;
+u.onstart = () => { if (!started) { started = true; this.setState({ speaking: true, needTap: false }); } };
+u.onend = () => { if (i === total - 1) this.setState({ speaking: false }); };
+u.onerror = (e) => { this.setState({ speaking: false }); if (e && e.error === 'not-allowed') this.armTap(text); };
+return u;
+});
+const go = () => { if (this.dead) return; utts.forEach(u => ss.speak(u)); };
+const roar = lion && (text === this.INTRO || this.state.msgs.length < 2);
+if (roar) { this.growl(); setTimeout(go, 2000); } else go();
+setTimeout(() => { if (!this.dead && !ss.speaking && !ss.pending && !this.state.speaking && text === this.INTRO) this.armTap(text); }, roar ? 2900 : 1700);
+} catch (e) {}
+}
+growl() {
+try {
+const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+const ac = this.ac || (this.ac = new AC());
+if (ac.state === 'suspended') ac.resume();
+this.roarGraph(ac, ac.destination, ac.currentTime + 0.05);
+} catch (e) {}
+}
+roarGraph(ac, dest, t) {
+const dur = 2.6;
+const R = (a, b) => a + Math.random() * (b - a);
+// master + soft space (short synthetic room)
+const master = ac.createGain(); master.gain.value = 0.9;
+const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+const verb = ac.createConvolver();
+{ const n = Math.floor(ac.sampleRate * 1.1), ir = ac.createBuffer(2, n, ac.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * 0.6; }
+  verb.buffer = ir; }
+const wet = ac.createGain(); wet.gain.value = 0.18;
+master.connect(comp); comp.connect(dest); master.connect(verb); verb.connect(wet); wet.connect(dest);
+// amplitude envelope: slow swell, body, long natural tail
+const env = ac.createGain(); const g = env.gain;
+g.setValueAtTime(0.0001, t); g.exponentialRampToValueAtTime(0.25, t + 0.18); g.exponentialRampToValueAtTime(0.85, t + 0.55);
+g.linearRampToValueAtTime(0.7, t + 1.2); g.exponentialRampToValueAtTime(0.32, t + 1.8); g.exponentialRampToValueAtTime(0.0001, t + dur);
+// vocal source: two slightly detuned saws following a roar pitch contour + small vibrato
+const f0 = (o, k) => { const p = o.frequency; p.setValueAtTime(95 * k, t); p.exponentialRampToValueAtTime(175 * k, t + 0.5); p.exponentialRampToValueAtTime(150 * k, t + 1.15); p.exponentialRampToValueAtTime(92 * k, t + 1.9); p.exponentialRampToValueAtTime(62 * k, t + dur); };
+const src = ac.createGain(); src.gain.value = 0.5;
+const oscs = [];
+[1, 1.012, 0.5].forEach((k, i) => { const o = ac.createOscillator(); o.type = 'sawtooth'; f0(o, k); const og = ac.createGain(); og.gain.value = i === 2 ? 0.45 : 0.5; o.connect(og); og.connect(src); oscs.push(o); });
+const vib = ac.createOscillator(); vib.frequency.value = 5.2; const vibG = ac.createGain(); vibG.gain.value = 3.5; vib.connect(vibG); oscs.forEach(o => vibG.connect(o.frequency));
+// roughness: irregular amplitude flutter (throat rattle)
+const rough = ac.createGain(); rough.gain.value = 0.75;
+const r1 = ac.createOscillator(); r1.frequency.setValueAtTime(R(26, 30), t); r1.frequency.linearRampToValueAtTime(R(17, 21), t + dur);
+const r2 = ac.createOscillator(); r2.frequency.value = R(37, 43);
+const rg1 = ac.createGain(); rg1.gain.value = 0.2; const rg2 = ac.createGain(); rg2.gain.value = 0.1;
+r1.connect(rg1); r2.connect(rg2); rg1.connect(rough.gain); rg2.connect(rough.gain);
+src.connect(rough);
+// gentle saturation for grit
+const sh = ac.createWaveShaper(); { const n = 1024, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(2.2 * x); } sh.curve = c; sh.oversample = '2x'; }
+rough.connect(sh);
+// breath: filtered noise, stronger at onset and in the tail
+const nb = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate); { const d = nb.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = 0.97 * b + 0.03 * (Math.random() * 2 - 1); d[i] = b * 6; } }
+const nz = ac.createBufferSource(); nz.buffer = nb;
+const nbp = ac.createBiquadFilter(); nbp.type = 'bandpass'; nbp.frequency.value = 620; nbp.Q.value = 0.7;
+const ng = ac.createGain(); ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(0.5, t + 0.12); ng.gain.exponentialRampToValueAtTime(0.18, t + 0.7); ng.gain.linearRampToValueAtTime(0.3, t + 1.9); ng.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+nz.connect(nbp); nbp.connect(ng);
+// vocal tract: formants that open ("aaa") then close ("ouu")
+const mix = ac.createGain();
+[[320, 240, 4, 1.0], [780, 520, 6, 0.75], [1500, 1050, 9, 0.35], [2600, 2200, 10, 0.12]].forEach(([fo, fc, q, gain]) => {
+  const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q;
+  bp.frequency.setValueAtTime(fc, t); bp.frequency.exponentialRampToValueAtTime(fo, t + 0.45); bp.frequency.setValueAtTime(fo, t + 1.1); bp.frequency.exponentialRampToValueAtTime(fc * 0.85, t + dur);
+  const bg = ac.createGain(); bg.gain.value = gain * 2.2;
+  sh.connect(bp); ng.connect(bp); bp.connect(bg); bg.connect(mix);
+});
+const low = ac.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 160; low.gain.value = 6;
+const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.Q.value = 0.5;
+mix.connect(low); low.connect(lp); lp.connect(env); env.connect(master);
+oscs.concat([vib, r1, r2]).forEach(o => { o.start(t); o.stop(t + dur + 0.1); });
+nz.start(t); nz.stop(t + dur + 0.1);
+return dur;
+}
+armTap(text) {
+if (this.tapArmed) return;
+this.tapArmed = true;
+this.setState({ needTap: true });
+const go = () => { window.removeEventListener('pointerdown', go, true); window.removeEventListener('keydown', go, true); this.tapArmed = false; if (!this.dead && this.state.needTap) { this.setState({ needTap: false }); this.speak(text); } };
+window.addEventListener('pointerdown', go, true); window.addEventListener('keydown', go, true);
+}
+stopVoice() { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} this.setState({ speaking: false }); }
+startMic() {
+if (!this.SR) return;
+try {
+this.stopVoice();
+const r = new this.SR(); r.lang = 'es-ES'; r.interimResults = false; r.maxAlternatives = 1;
+r.onresult = (e) => { const t = e.results[0][0].transcript; this.setState({ listening: false }); if (t) this.ask(t); };
+r.onerror = () => { this.setState({ listening: false }); this.setState({ msgs: this.state.msgs.concat({ who: 'bot', text: 'No puedo usar el micrófono aquí. Escribe tu pregunta y te respondo por voz.', l: '', h: '' }) }); };
+r.onend = () => this.setState({ listening: false });
+this.rec = r; r.start(); this.setState({ listening: true });
+} catch (e) { this.setState({ listening: false }); }
+}
+stopMic() { try { this.rec && this.rec.stop(); } catch (e) {} this.setState({ listening: false }); }
+componentDidUpdate() { const n = this.state.msgs ? this.state.msgs.length : 0; if (this.msgBox && n !== this.lastLen) { this.lastLen = n; this.msgBox.scrollTop = this.msgBox.scrollHeight; } }
+
+componentWillUnmount() { this.dead = true; clearTimeout(this.tt); clearTimeout(this.botTimer); clearTimeout(this.teaserT); clearTimeout(this.replyT); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {} try { this.rec && this.rec.abort(); } catch (e) {} this.stop(); this.lionStop(); }
+type() {
+const tick = () => {
+if (this.dead) return;
+const full = this.MSGS[this.state.m];
+if (this.state.n < full.length) { this.setState({ n: this.state.n + 1 }); this.tt = setTimeout(tick, 45); }
+else { this.tt = setTimeout(() => { if (this.dead) return; this.setState({ m: (this.state.m + 1) % this.MSGS.length, n: 0 }); tick(); }, 2400); }
+};
+this.tt = setTimeout(tick, 700);
+}
+lionStop() {
+if (this.lraf) cancelAnimationFrame(this.lraf);
+this.lraf = null;
+}
+// Leon renderizado en Blender: 132 fotogramas en 4 hojas de 6 columnas.
+// 0-35 caminata en bucle; 36-131 parada y rugido.
+lionStart() {
+const cv = this.lcv; const ctx = cv.getContext('2d'); if (!ctx) return;
+const W = 576, H = 420, WALK = 36, END = 131;
+const URLS = ['img/leon_0.webp', 'img/leon_1.webp', 'img/leon_2.webp', 'img/leon_3.webp'];
+const sheets = URLS.map((u) => { const i = new Image(); i.decoding = 'async'; i.src = u; return i; });
+const ready = (i) => sheets[i].complete && sheets[i].naturalWidth > 0;
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const smooth = (v) => v * v * (3 - 2 * v);
+const mix = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, w: a.w + (b.w - a.w) * k });
+let phase = 0, roar = -1, drawn = -1, lastY = window.scrollY, lastT = null;
+const paint = (f) => {
+const s = Math.floor(f / 36), c = f % 36;
+if (f === drawn || !ready(s)) return;
+ctx.clearRect(0, 0, W, H);
+ctx.drawImage(sheets[s], (c % 6) * W, Math.floor(c / 6) * H, W, H, 0, 0, W, H);
+drawn = f;
+};
+const loop = (now) => {
+this.lraf = requestAnimationFrame(loop);
+const dt = lastT === null ? 0 : Math.min(0.05, (now - lastT) / 1000); lastT = now;
+const st = this.stage && this.stage.getBoundingClientRect();
+const fn = this.fin && this.fin.getBoundingClientRect();
+if (!st || !fn || !st.width) return;
+const vw = document.documentElement.clientWidth, vh = window.innerHeight, sy = window.scrollY;
+const dy = Math.abs(sy - lastY); lastY = sy;
+// 1) hero: grande, en el hueco de la derecha
+const hw = Math.min(st.width * 1.18, 720, vw);
+const hero = { x: Math.min(vw - hw, st.left + (st.width - hw) / 2), y: st.bottom - hw * H / W + 10, w: hw };
+// 2) acompanante: pequeno, abajo a la izquierda (el asistente esta a la derecha)
+const cw = vw < 640 ? 150 : (vw < 900 ? 200 : 260);
+const side = { x: 4, y: vh - cw * H / W - 4, w: cw };
+// 3) final: centrado sobre la llamada a crear cuenta
+const fw = Math.min(fn.width, 660, fn.height * W / H);
+const last = { x: fn.left + (fn.width - fw) / 2, y: fn.bottom - fw * H / W, w: fw };
+const start = Math.max(0, st.bottom + sy - vh);
+const p1 = smooth(clamp((sy - start) / (vh * 0.6)));
+const p2 = sy < 40 ? 0 : smooth(clamp((vh - fn.top) / (fn.height + 40)));
+const r = mix(mix(hero, side, p1), last, p2);
+cv.style.transform = 'translate(' + r.x.toFixed(1) + 'px,' + r.y.toFixed(1) + 'px) scale(' + (r.w / W).toFixed(4) + ')';
+cv.style.opacity = ready(0) ? '1' : '0';
+if (reduce) { paint(0); cv.style.opacity = (p1 < 0.5 || p2 > 0.5) && ready(0) ? '1' : '0'; return; }
+const speed = this.props.lionSpeed ?? 1;
+if (p2 < 0.45) roar = -1;
+if (roar < 0) {
+// camina con el scroll; en el hero camina tambien en reposo
+let step = 0;
+if (dy > 0.5) step = Math.min(1.6, dy / 9);
+else if (p1 < 0.5) step = dt * 24;
+const atEnd = p2 > 0.85;
+if (atEnd) step = Math.max(step, dt * 36);   // termina la zancada antes de parar
+const next = phase + step * speed;
+if (atEnd && next >= WALK && ready(1) && ready(2) && ready(3)) { roar = WALK; paint(WALK); return; }
+phase = next % WALK;
+paint(Math.floor(phase));
+} else {
+roar = Math.min(END, roar + dt * 24 * speed);
+phase = 0;
+paint(Math.floor(roar));
+}
+};
+this.lraf = requestAnimationFrame(loop);
+// bocadillo junto a la cabeza, solo en el hero
+this.placeBubble = () => {
+const st = this.stage && this.stage.getBoundingClientRect(); if (!st || !st.width) return;
+const sec = this.stage.closest('section').getBoundingClientRect();
+const bx = Math.round(Math.max(20, Math.min(sec.width - 300, st.left - sec.left + st.width * 0.04)));
+const by = Math.round(Math.max(24, st.top - sec.top + st.height * 0.02));
+if (Math.abs(bx - this.state.bx) > 6 || Math.abs(by - this.state.by) > 6) this.setState({ bx, by });
+};
+setTimeout(() => { if (!this.dead) this.placeBubble(); }, 400);
+}
+stop() {
+if (this.raf) cancelAnimationFrame(this.raf);
+if (this.ro) this.ro.disconnect();
+this.raf = null; this.ro = null;
+}
+start() {
+const cv = this.cv; const ctx = cv.getContext('2d'); if (!ctx) return;
+const fs = 16; let w = 0, h = 0, cols = 0, drops = [];
+const resize = () => {
+const d = Math.min(1.5, window.devicePixelRatio || 1);
+w = Math.max(1, cv.clientWidth || window.innerWidth); h = Math.max(1, cv.clientHeight || window.innerHeight);
+cv.width = Math.round(w * d); cv.height = Math.round(h * d); ctx.setTransform(d, 0, 0, d, 0, 0);
+cols = Math.ceil(w / fs);
+drops = Array.from({ length: cols }, () => Math.floor(Math.random() * -h / fs));
+ctx.fillStyle = '#07080C'; ctx.fillRect(0, 0, w, h);
+};
+const draw = () => {
+const c0 = this.props.color0 ?? '#4D8DFF';
+const c1 = this.props.color1 ?? '#FF4452';
+ctx.fillStyle = 'rgba(7,8,12,0.085)'; ctx.fillRect(0, 0, w, h);
+ctx.font = '700 ' + fs + 'px "JetBrains Mono", monospace';
+for (let i = 0; i < cols; i++) {
+const y = drops[i] * fs;
+const ch = Math.random() < 0.5 ? '0' : '1';
+ctx.fillStyle = Math.random() < 0.06 ? '#FFFFFF' : (ch === '0' ? c0 : c1);
+ctx.fillText(ch, i * fs, y);
+if (y > h && Math.random() > 0.975) drops[i] = 0;
+drops[i] += 1;
+}
+};
+resize();
+if (typeof ResizeObserver !== 'undefined') { this.ro = new ResizeObserver(resize); this.ro.observe(cv); }
+const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduce) { for (let k = 0; k < 90; k++) draw(); return; }
+let last = 0;
+const step = (t) => {
+this.raf = requestAnimationFrame(step);
+const speed = this.props.matrixSpeed ?? 1;
+if (t - last < 55 / speed) return;
+last = t; draw();
+};
+this.raf = requestAnimationFrame(step);
+}
+renderVals() {
+return {
+setCanvas: this.setCanvas,
+setLion: this.setLion,
+setStage: this.setStage,
+setFinal: this.setFinal,
+menuOpen: this.state.menuOpen, toggleMenu: this.toggleMenu, closeMenu: this.closeMenu,
+botOpen: this.state.botOpen, botClosed: !this.state.botOpen, teaser: !!this.state.teaser && !this.state.botOpen, hideTeaser: () => this.setState({ teaser: false }), openBot: this.openBot, closeBot: this.closeBot,
+voice: this.state.voice, voiceOff: !this.state.voice, toggleVoice: this.toggleVoice,
+voiceLabel: this.state.voice ? 'Silenciar voz' : 'Activar voz',
+botStatus: this.state.listening ? 'Escuchando…' : (this.state.speaking ? 'Hablando…' : (this.state.voice ? 'En línea · voz activada' : 'En línea · voz desactivada')),
+speaking: this.state.speaking, needTap: this.state.needTap, playIntro: this.playIntro,
+msgs: (this.state.msgs || []).map((x) => ({ text: x.text, l: x.l || '', h: x.h || '#', bot: x.who === 'bot', user: x.who === 'user', hasLink: !!x.l })),
+setMsgBox: this.setMsgBox,
+chips: (this.CHIPS || []).map((label) => ({ label, pick: () => this.ask(label) })),
+draft: this.state.draft, onDraft: this.onDraft, onSend: this.onSend,
+micOk: this.state.micOk, toggleMic: this.toggleMic,
+micLabel: this.state.listening ? 'Dejar de escuchar' : 'Preguntar por voz',
+micBg: this.state.listening ? '#C8161F' : 'transparent', micBorder: this.state.listening ? '#FF4452' : '#2C2A38',
+typed: (this.MSGS[this.state.m] || '').slice(0, this.state.n),
+bx: this.state.bx,
+by: this.state.by,
+showMatrix: this.props.showMatrix ?? true,
+events: [
+{ mes: 'DIC', dia: '12', type: 'Encuentro', where: 'Zaragoza', title: 'Encuentro mensual de la comunidad', text: 'Charla técnica, demo en directo y networking. Abierto a todos los niveles.' },
+{ mes: 'DIC', dia: '19', type: 'CTF', where: 'Online', title: 'CTF interno Zaracrackers', text: 'Retos de web, criptografía, forense y explotación. Ranking y writeups.' },
+{ mes: 'ENE', dia: '09', type: 'Taller', where: 'Zaragoza', title: 'Iniciación al pentesting web', text: 'Laboratorio guiado para dar tus primeros pasos. Trae tu portátil.' }
+],
+ranking: [
+{ pos: '01', alias: 'n0vak', nodo: 'Zaragoza', pts: '4.820' },
+{ pos: '02', alias: 'cierzo_sh3ll', nodo: 'Zaragoza', pts: '4.315' },
+{ pos: '03', alias: 'r00t_ara', nodo: 'Madrid', pts: '3.970' },
+{ pos: '04', alias: 'ebr0byte', nodo: 'Valencia', pts: '3.560' },
+{ pos: '05', alias: 'pilar_pwn', nodo: 'Zaragoza', pts: '3.210' }
+]
+};
+}
+}
+</script>
+<script>
+ZC.mount(Component, [["div",{"class":"zc-root","style":"position: relative; color: #ECEAF2; font-family: Inter, sans-serif; min-height: 100vh"},[["sc-if",{"value":"{{showMatrix}}","hint-placeholder-val":"{{ true }}"},[["canvas",{"ref":"{{setCanvas}}","aria-hidden":"true","style":"position: fixed; inset: 0; width: 100vw; height: 100vh; opacity: 0.9; z-index: 0; pointer-events: none"},[]]]],["header",{"style":"position: sticky; top: 0; z-index: 20; background: rgba(7,8,12,.88); backdrop-filter: blur(10px); border-bottom: 1px solid #1A1B24"},[["nav",{"aria-label":"Principal","style":"max-width: 1240px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 28px"},[["a",{"href":"index.html","aria-label":"Zaracrackers, inicio","style":"flex: 0 0 auto; display: flex; align-items: center; gap: 12px; text-decoration: none; color: #FFFFFF"},[["img",{"src":"img/logo.png","alt":"","style":"flex: 0 0 38px; display: block; width: 38px; height: 38px; border-radius: 8px; background: #FFFFFF; object-fit: cover"},[]],["span",{"style":"font-family: 'Libre Baskerville', Baskerville, Georgia, serif; font-size: 18px; font-weight: 700; letter-spacing: -0.3px"},["Zaracrackers"]]]],["div",{"class":"hide-sm nav-links","style":"display: flex; gap: 26px; flex: 1 1 auto; min-width: 0"},[["a",{"class":"nav-a","href":"#nosotros"},["Quiénes somos"]],["a",{"class":"nav-a","href":"#servicios"},["Qué hacemos"]],["a",{"class":"nav-a","href":"#eventos"},["Eventos"]],["a",{"class":"nav-a","href":"#ctf"},["Equipo CTF"]],["a",{"class":"nav-a","href":"#nodos"},["Nodos"]],["a",{"class":"nav-a","href":"oficina-pixel/index.html"},["Agentes"]]]],["div",{"style":"display: flex; gap: 10px; margin-left: auto; align-items: center"},[["a",{"class":"btn-s hide-sm","href":"acceso.html","style":"padding: 10px 16px; font-size: 14px"},["Acceder"]],["a",{"class":"btn-p nav-cta","href":"acceso.html","style":"padding: 10px 16px; font-size: 14px"},["Únete"]],["button",{"type":"button","class":"show-sm","onclick":"{{toggleMenu}}","aria-label":"Abrir menú","aria-expanded":"{{menuOpen}}","style":"width: 44px; height: 44px; border-radius: 10px; border: 1px solid #2C2A38; background: transparent; color: #ECEAF2; align-items: center; justify-content: center; cursor: pointer"},[["svg",{"width":"20","height":"20","viewbox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2","aria-hidden":"true"},[["path",{"d":"M4 7h16M4 12h16M4 17h16"},[]]]]]]]]]],["sc-if",{"value":"{{menuOpen}}","hint-placeholder-val":"{{ false }}"},[["nav",{"aria-label":"Menú móvil","class":"show-sm","style":"flex-direction: column; padding: 4px 20px 16px; border-top: 1px solid #1A1B24"},[["a",{"class":"menu-a","href":"#nosotros","onclick":"{{closeMenu}}"},["Quiénes somos"]],["a",{"class":"menu-a","href":"#servicios","onclick":"{{closeMenu}}"},["Qué hacemos"]],["a",{"class":"menu-a","href":"#eventos","onclick":"{{closeMenu}}"},["Eventos"]],["a",{"class":"menu-a","href":"#ctf","onclick":"{{closeMenu}}"},["Equipo CTF"]],["a",{"class":"menu-a","href":"#nodos","onclick":"{{closeMenu}}"},["Nodos"]],["a",{"class":"menu-a","href":"oficina-pixel/index.html","onclick":"{{closeMenu}}"},["Agentes"]],["a",{"class":"menu-a","href":"#etica","onclick":"{{closeMenu}}"},["Código ético"]],["a",{"class":"menu-a","href":"acceso.html","style":"border-bottom: 0; color: #D8C4FF"},["Acceder"]]]]]]]],["canvas",{"ref":"{{setLion}}","width":"576","height":"420","aria-hidden":"true","style":"position: fixed; left: 0; top: 0; width: 576px; height: 420px; transform-origin: 0 0; z-index: 15; pointer-events: none; opacity: 0"},[]],["section",{"aria-labelledby":"hero-t","style":"position: relative; overflow: hidden; min-height: 640px; border-bottom: 1px solid #1A1B24"},[["div",{"aria-hidden":"true","style":"position: absolute; inset: 0; background: rgba(7,8,12,.22)"},[]],["div",{"class":"hero-in","style":"position: relative; max-width: 1240px; margin: 0 auto; padding: clamp(72px, 9vw, 120px) 20px clamp(40px, 7vw, 96px); display: flex; flex-wrap: wrap; gap: clamp(24px, 4vw, 56px); align-items: center"},[["div",{"style":"flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 28px"},[["span",{"class":"eyebrow","style":"display: inline-flex; align-self: flex-start; padding: 8px 12px; border: 1px solid #3A2C5C; border-radius: 999px; background: rgba(14,14,20,.75)"},["Comunidad hispanohablante de ciberseguridad"]],["h1",{"id":"hero-t","class":"h1","style":"margin: 0; font-size: clamp(40px, 6.2vw, 68px); line-height: 1.04; font-weight: 800; letter-spacing: -0.5px; color: #FFFFFF"},["Aprende. Compite.",["br",{},[]],["span",{"style":"color: #B794FF"},["Protege."]]]],["p",{"style":"margin: 0; font-size: clamp(16px, 1.6vw, 19px); line-height: 1.6; color: #E4E0EE; max-width: 600px; text-shadow: 0 0 12px #07080C, 0 0 4px #07080C"},["Reunimos a pentesters, analistas, estudiantes y veteranos del hacking ético. Formación práctica, CTFs, hackathones y encuentros presenciales, desde Zaragoza para toda la comunidad de habla hispana."]],["div",{"style":"display: flex; gap: 12px; flex-wrap: wrap"},[["a",{"class":"btn-p","href":"acceso.html","style":"padding: 16px 26px; font-size: 16px"},["Únete a la seguridad\n",["svg",{"width":"18","height":"18","viewbox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2","aria-hidden":"true"},[["path",{"d":"M5 12h14M13 6l6 6-6 6"},[]]]]]],["a",{"class":"btn-s","href":"eventos.html","style":"padding: 16px 26px; font-size: 16px"},["Ver próximos eventos"]]]],["dl",{"style":"margin: 12px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; max-width: 560px; border-top: 1px solid #22232E; padding-top: 24px"},[["div",{},[["dt",{"style":"font-size: 13px; color: #9A95AA"},["Miembros"]],["dd",{"class":"m","style":"margin: 6px 0 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; color: #FFFFFF"},["1.240"]]]],["div",{},[["dt",{"style":"font-size: 13px; color: #9A95AA"},["Nodos activos"]],["dd",{"class":"m","style":"margin: 6px 0 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; color: #FFFFFF"},["6"]]]],["div",{},[["dt",{"style":"font-size: 13px; color: #9A95AA"},["CTFs disputados"]],["dd",{"class":"m","style":"margin: 6px 0 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; color: #FFFFFF"},["38"]]]]]]]],["div",{"ref":"{{setStage}}","aria-hidden":"true","class":"stage","style":"flex: 1 1 460px; min-width: 0; height: 560px"},[]]]],["div",{"class":"bubble m","role":"status","aria-live":"polite","style":"position: absolute; z-index: 3; left: {{bx}}px; top: {{by}}px; min-width: 250px; padding: 12px 16px; background: #0B0B12; border: 2px solid #ECEAF2; box-shadow: 4px 4px 0 #7B2CF0; font-size: 13px; line-height: 1.6; color: #ECEAF2; white-space: pre"},["{{typed}}",["span",{"class":"caret","aria-hidden":"true"},[]],["span",{"aria-hidden":"true","style":"position: absolute; left: 18px; bottom: -12px; width: 0; height: 0; border-left: 2px solid #ECEAF2; border-top: 12px solid #ECEAF2; border-right: 12px solid transparent"},[]]]]]],["section",{"aria-label":"Pilares","style":"border-bottom: 1px solid #1A1B24; background: rgba(10,11,16,.82)"},[["ul",{"style":"list-style: none; margin: 0 auto; max-width: 1240px; padding: 22px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; font-size: 14px; color: #C9C5D6"},[["li",{"style":"display: flex; align-items: center; gap: 10px"},[["svg",{"width":"18","height":"18","viewbox":"0 0 24 24","fill":"none","stroke":"#B794FF","stroke-width":"2","aria-hidden":"true"},[["path",{"d":"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"},[]]]],"Hacking 100% ético"]],["li",{"style":"display: flex; align-items: center; gap: 10px"},[["svg",{"width":"18","height":"18","viewbox":"0 0 24 24","fill":"none","stroke":"#B794FF","stroke-width":"2","aria-hidden":"true"},[["path",{"d":"M4 20V10M10 20V4M16 20v-7M22 20H2"},[]]]],"Todos los niveles"]],["li",{"style":"display: flex; align-items: center; gap: 10px"},[["svg",{"width":"18","height":"18","viewbox":"0 0 24 24","fill":"none","stroke":"#B794FF","stroke-width":"2","aria-hidden":"true"},[["circle",{"cx":"12","cy":"10","r":"3"},[]],["path",{"d":"M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"},[]]]],"Presencial y online"]],["li",{"style":"display: flex; align-items: center; gap: 10px"},[["svg",{"width":"18","height":"18","viewbox":"0 0 24 24","fill":"none","stroke":"#B794FF","stroke-width":"2","aria-hidden":"true"},[["circle",{"cx":"12","cy":"12","r":"9"},[]],["path",{"d":"M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"},[]]]],"Toda la comunidad hispana"]]]]]],["section",{"class":"fb","id":"nosotros","aria-labelledby":"s0","style":"max-width: 1240px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 20px; display: flex; flex-wrap: wrap; gap: clamp(32px, 5vw, 64px); align-items: flex-start"},[["div",{"style":"flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 18px"},[["span",{"class":"eyebrow"},["01 — Quiénes somos"]],["h2",{"id":"s0","style":"margin: 0; font-size: clamp(30px, 4.4vw, 42px); line-height: 1.1; font-weight: 700; letter-spacing: -0.5px; color: #FFFFFF"},["Divulgación técnica, sin humo"]],["p",{"style":"margin: 0; font-size: 17px; line-height: 1.65; color: #A9A4B8"},["Zaracrackers nació en Zaragoza para acercar la ciberseguridad práctica a quien ya tiene base técnica: ingenieros, alumnado de FP y profesionales que quieren seguir aprendiendo."]],["p",{"style":"margin: 0; font-size: 17px; line-height: 1.65; color: #A9A4B8"},["Organizamos charlas, CTF y talleres en laboratorio, y vamos a congresos como equipo. Siempre con hacking ético, autorización y entornos controlados."]],["button",{"type":"button","onclick":"{{openBot}}","class":"btn-s","style":"align-self: flex-start; cursor: pointer; font-family: Inter, sans-serif"},[["svg",{"width":"18","height":"18","viewbox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2","aria-hidden":"true"},[["path",{"d":"M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"},[]]]],"Pregunta a nuestro asistente"]]]],["div",{"style":"flex: 1 1 460px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 14px"},[["article",{"class":"card","style":"padding: 22px; display: flex; flex-direction: column; gap: 12px"},[["span",{"style":"width: 52px; height: 52px; border-radius: 50%; background: #7B2CF0; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px"},["J"]],["h3",{"style":"margin: 0; font-size: 18px; color: #FFFFFF"},["Jorge"]],["span",{"class":"m","style":"font-size: 12px; color: #9A95AA"},["Equipo fundador"]]]],["article",{"class":"card","style":"padding: 22px; display: flex; flex-direction: column; gap: 12px"},[["span",{"style":"width: 52px; height: 52px; border-radius: 50%; background: #1E46B8; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px"},["A"]],["h3",{"style":"margin: 0; font-size: 18px; color: #FFFFFF"},["Alex"]],["span",{"class":"m","style":"font-size: 12px; color: #9A95AA"},["Equipo fundador"]]]],["article",{"class":"card","style":"padding: 22px; display: flex; flex-direction: column; gap: 12px"},[["span",{"style":"width: 52px; height: 52px; border-radius: 50%; background: #C8161F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px"},["D"]],["h3",{"style":"margin: 0; font-size: 18px; color: #FFFFFF"},["Diego"]],["span",{"class":"m","style":"font-size: 12px; color: #9A95AA"},["Equipo fundador"]]]]]]]],["section",{"class":"fb","id":"servicios","aria-labelledby":"s1","style":"max-width: 1240px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 20px; display: flex; flex-direction: column; gap: 48px"},[["header",{"style":"display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-end"},[["div",{"style":"display: flex; flex-direction: column; gap: 14px; max-width: 640px"},[["span",{"class":"eyebrow"},["02 — Qué hacemos"]],["h2",{"id":"s1","style":"margin: 0; font-size: clamp(30px, 4.4vw, 42px); line-height: 1.1; font-weight: 700; letter-spacing: -0.5px; color: #FFFFFF"},["Seis formas de crecer en ciberseguridad"]]]],["p",{"style":"margin: 0; max-width: 420px; font-size: 16px; line-height: 1.6; color: #9A95AA"},["Formación práctica y comunidad real: lo técnico y lo humano, en el mismo sitio."]]]],["div",{"style":"display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px"},[["article",{"class":"card","style":"padding: 28px; display: flex; flex-direction: column; gap: 14px"},[["svg",{"width":"28","height":"28","viewbox":"0 0 24 24","fill":"none","stroke":"#B794FF","stroke-width":"1.8","aria-hidden":"true"},[["circle",{"cx":"9","cy":"8","r":"3"},[]],["circle",{"cx":"17","cy":"9","r":"2.5"},[]],["path",{"d":"M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 14.5c3 0 6 2 6 5.5"},[]]]],["h3",{"style":"margin: 0; font-size: 19px; font-weight: 600; color: #FFFFFF"},["Encuentros"]],["p",{"style":"margin: 0; font-size: 15px; line-height: 1.6; color: #A9A4B8"},["Charlas técnicas, demos en directo y networking cada mes en cada nodo."]]]],["article",{"class":"card","style":"padding: 28px; display: flex; flex-direction: column; gap: 14px"},[["svg",{"width":"28","height":"28","viewbox":"0 0 24 24","fill":"none","stroke":"#B794FF","stroke-width":"1.8","aria-hidden":"true"},[["path",{"d":"M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"},[]]]],["h3",{"style":"margin: 0; font-size: 19px; font-weight: 600; color: #FFFFFF"},["Hackathones"]],["p",{"style":"margin: 0; font-size: 15px; line-height: 1.6; color: #A9A4B8"},["Jornadas intensivas en equipo para crear herramientas y resolver retos reales."]]]],["article",{"class":"card","style":"padding: 28px; display: flex; flex-direction: column; gap: 14px"},[["svg",{"width":"28","height":"28","viewbox":"0 0 24 24","fill":"none","stroke":"#B794FF","stroke-width":"1.8","aria-hidden":"true"},[["path",{"d":"M5 21V4M5 4h11l-2 4 2 4H5"},[]]]],["h3",{"style":"margin: 0; font-size: 19px; font-weight: 600; color: #FFFFFF"},["Capture The Flag"]],["p",{"style":"margin: 0; font-size: 15px; line-height: 1.6; color: #A9A4B8"},["Competimos como equipo y organizamos CTFs propios: web, crypto, forense, pwn."]]]],["article",{"class":"card","style":"padding: 28px; display: flex; flex-direction: column; gap: 14px"},[["svg",{"width":"28","height":"28","viewbox":"0 0 24 24","fill":"none","stroke":"#B794FF","stroke-width":"1.8","aria-hidden":"true"},[["path",{"d":"M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"},[]]]],["h3",{"style":"margin: 0; font-size: 19px; font-weight: 600; color: #FFFFFF"},["Concursos"]],["p",{"style":"margin: 0; font-size: 15px; line-height: 1.6; color: #A9A4B8"},["Retos mensuales y bug hunting en entornos autorizados, con premios y ranking."]]]],["article",{"class":"card","style":"padding: 28px; display: flex; flex-direction: column; gap: 14px"},[["svg",{"width":"28","height":"28","viewbox":"0 0 24 24","fill":"none","stroke":"#B794FF","stroke-width":"1.8","aria-hidden":"true"},[["path",{"d":"M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5zM4 19.5A2.5 2.5 0 006.5 22H20v-5"},[]]]],["h3",{"style":"margin: 0; font-size: 19px; font-weight: 600; color: #FFFFFF"},["Formación y mentoría"]],["p",{"style":"margin: 0; font-size: 15px; line-height: 1.6; color: #A9A4B8"},["Talleres para empezar, writeups compartidos y mentores que ya trabajan en el sector."]]]],["article",{"class":"card","style":"padding: 28px; display: flex; flex-direction: column; gap: 14px"},[["svg",{"width":"28","height":"28","viewbox":"0 0 24 24","fill":"none","stroke":"#B794FF","stroke-width":"1.8","aria-hidden":"true"},[["rect",{"x":"3","y":"7","width":"18","height":"13","rx":"2"},[]],["path",{"d":"M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"},[]]]],["h3",{"style":"margin: 0; font-size: 19px; font-weight: 600; color: #FFFFFF"},["Networking y empleo"]],["p",{"style":"margin: 0; font-size: 15px; line-height: 1.6; color: #A9A4B8"},["Conexión con empresas y profesionales, bolsa de empleo y referencias entre socios."]]]]]]]],["section",{"id":"eventos","aria-labelledby":"s2","style":"background: rgba(10,11,16,.74); border-top: 1px solid #1A1B24; border-bottom: 1px solid #1A1B24"},[["div",{"style":"max-width: 1240px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 20px; display: flex; flex-direction: column; gap: 40px"},[["header",{"style":"display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-end"},[["div",{"style":"display: flex; flex-direction: column; gap: 14px"},[["span",{"class":"eyebrow"},["03 — Próximos eventos"]],["h2",{"id":"s2","style":"margin: 0; font-size: clamp(30px, 4.4vw, 42px); line-height: 1.1; font-weight: 700; letter-spacing: -0.5px; color: #FFFFFF"},["Agenda de la comunidad"]]]],["a",{"class":"btn-s","href":"eventos.html"},["Ver agenda completa"]]]],["div",{"style":"display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px"},[["sc-for",{"list":"{{events}}","as":"e","hint-placeholder-count":"3"},[["article",{"class":"card","style":"padding: 24px; display: flex; gap: 20px"},[["div",{"style":"flex: 0 0 72px; height: 76px; border-radius: 10px; background: #15121F; border: 1px solid #2C2440; display: flex; flex-direction: column; align-items: center; justify-content: center"},[["span",{"class":"m","style":"font-size: 12px; color: #B794FF"},["{{e.mes}}"]],["span",{"style":"font-size: 26px; font-weight: 700; color: #FFFFFF"},["{{e.dia}}"]]]],["div",{"style":"flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px"},[["span",{"class":"m","style":"font-size: 12px; color: #9A95AA"},["{{e.type}} · {{e.where}}"]],["h3",{"style":"margin: 0; font-size: 18px; font-weight: 600; color: #FFFFFF"},["{{e.title}}"]],["p",{"style":"margin: 0; font-size: 14px; line-height: 1.55; color: #A9A4B8"},["{{e.text}}"]],["a",{"href":"eventos.html","style":"margin-top: 4px; font-size: 14px; font-weight: 600; text-decoration: none"},["Más información →"]]]]]]]]]]]]]],["section",{"class":"fb","id":"ctf","aria-labelledby":"s3","style":"max-width: 1240px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 20px; display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start"},[["div",{"style":"flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 18px"},[["span",{"class":"eyebrow"},["04 — Equipo CTF"]],["h2",{"id":"s3","style":"margin: 0; font-size: clamp(30px, 4.4vw, 42px); line-height: 1.1; font-weight: 700; letter-spacing: -0.5px; color: #FFFFFF"},["Competimos bajo una misma bandera"]],["p",{"style":"margin: 0; font-size: 17px; line-height: 1.65; color: #A9A4B8"},["Participamos en competiciones nacionales e internacionales como Zaracrackers. Cada miembro suma puntos al ranking interno, y cada reto resuelto se documenta en un writeup para que todos aprendan."]],["ul",{"style":"margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: #C9C5D6"},[["li",{"style":"display: flex; gap: 10px"},[["span",{"class":"m","style":"color: #B794FF"},["›"]],"Entrenamientos semanales online"]],["li",{"style":"display: flex; gap: 10px"},[["span",{"class":"m","style":"color: #B794FF"},["›"]],"Retos de iniciación para nuevos miembros"]],["li",{"style":"display: flex; gap: 10px"},[["span",{"class":"m","style":"color: #B794FF"},["›"]],"Biblioteca de writeups de la comunidad"]]]]]],["div",{"class":"card","style":"flex: 1 1 520px; min-width: 0; overflow: hidden"},[["div",{"style":"padding: 18px 24px; border-bottom: 1px solid #1E1F2A; display: flex; justify-content: space-between; align-items: center"},[["h3",{"style":"margin: 0; font-size: 16px; font-weight: 600; color: #FFFFFF"},["Ranking interno · Temporada 2026"]],["span",{"class":"m","style":"font-size: 12px; color: #9A95AA"},["datos de ejemplo"]]]],["div",{"style":"overflow-x: auto"},[["table",{"style":"width: 100%; min-width: 440px; border-collapse: collapse; font-size: 15px"},[["thead",{},[["tr",{"style":"text-align: left; color: #9A95AA; font-size: 12px; text-transform: uppercase; letter-spacing: .06em"},[["th",{"scope":"col","style":"padding: 12px 24px; font-weight: 500"},["Pos."]],["th",{"scope":"col","style":"padding: 12px 8px; font-weight: 500"},["Miembro"]],["th",{"scope":"col","style":"padding: 12px 8px; font-weight: 500"},["Nodo"]],["th",{"scope":"col","style":"padding: 12px 24px; font-weight: 500; text-align: right"},["Puntos"]]]]]],["tbody",{},[["sc-for",{"list":"{{ranking}}","as":"r","hint-placeholder-count":"5"},[["tr",{"style":"border-top: 1px solid #1A1B24"},[["td",{"class":"m","style":"padding: 14px 24px; color: #B794FF"},["{{r.pos}}"]],["td",{"style":"padding: 14px 8px; font-weight: 500; color: #FFFFFF"},["{{r.alias}}"]],["td",{"style":"padding: 14px 8px; color: #A9A4B8"},["{{r.nodo}}"]],["td",{"class":"m","style":"padding: 14px 24px; text-align: right; color: #ECEAF2"},["{{r.pts}}"]]]]]]]]]]]]]]]],["section",{"id":"nodos","aria-labelledby":"s4","style":"background: rgba(10,11,16,.74); border-top: 1px solid #1A1B24; border-bottom: 1px solid #1A1B24"},[["div",{"style":"max-width: 1240px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 20px; display: flex; flex-direction: column; gap: 40px"},[["header",{"style":"display: flex; flex-direction: column; gap: 14px; max-width: 680px"},[["span",{"class":"eyebrow"},["05 — Nodos"]],["h2",{"id":"s4","style":"margin: 0; font-size: clamp(30px, 4.4vw, 42px); line-height: 1.1; font-weight: 700; letter-spacing: -0.5px; color: #FFFFFF"},["Nacimos en Zaragoza. Crecemos en cada ciudad."]],["p",{"style":"margin: 0; font-size: 17px; line-height: 1.6; color: #A9A4B8"},["Cada nodo organiza su propia actividad local y comparte recursos con el resto de la red."]]]],["div",{"style":"display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px"},[["article",{"style":"padding: 26px; border-radius: 14px; background: #7B2CF0; display: flex; flex-direction: column; gap: 8px"},[["span",{"class":"m","style":"font-size: 12px; color: #EFE4FF; text-transform: uppercase; letter-spacing: .08em"},["Nodo fundador"]],["h3",{"style":"margin: 0; font-size: 24px; font-weight: 700; color: #FFFFFF"},["Zaragoza"]],["p",{"style":"margin: 0; font-size: 14px; color: #EFE4FF"},["Encuentro mensual · primer jueves"]]]],["article",{"class":"card","style":"padding: 26px; display: flex; flex-direction: column; gap: 8px"},[["span",{"class":"m","style":"font-size: 12px; color: #9A95AA; text-transform: uppercase; letter-spacing: .08em"},["En formación"]],["h3",{"style":"margin: 0; font-size: 24px; font-weight: 700; color: #FFFFFF"},["Madrid"]],["p",{"style":"margin: 0; font-size: 14px; color: #A9A4B8"},["Buscamos coordinador/a"]]]],["article",{"class":"card","style":"padding: 26px; display: flex; flex-direction: column; gap: 8px"},[["span",{"class":"m","style":"font-size: 12px; color: #9A95AA; text-transform: uppercase; letter-spacing: .08em"},["En formación"]],["h3",{"style":"margin: 0; font-size: 24px; font-weight: 700; color: #FFFFFF"},["Ciudad de México"]],["p",{"style":"margin: 0; font-size: 14px; color: #A9A4B8"},["Buscamos coordinador/a"]]]],["a",{"href":"acceso.html","style":"padding: 26px; border-radius: 14px; border: 1px dashed #3A2C5C; display: flex; flex-direction: column; gap: 8px; text-decoration: none"},[["span",{"class":"m","style":"font-size: 12px; color: #B794FF; text-transform: uppercase; letter-spacing: .08em"},["+ Nuevo nodo"]],["span",{"style":"font-size: 24px; font-weight: 700; color: #FFFFFF"},["Tu ciudad"]],["span",{"style":"font-size: 14px; color: #A9A4B8"},["Lidera la comunidad local"]]]]]]]]]],["section",{"class":"fb","id":"etica","aria-labelledby":"s5","style":"max-width: 1240px; margin: 0 auto; padding: clamp(64px, 9vw, 104px) 20px; display: flex; flex-direction: column; gap: 40px"},[["header",{"style":"display: flex; flex-direction: column; gap: 14px; max-width: 680px"},[["span",{"class":"eyebrow"},["06 — Código ético"]],["h2",{"id":"s5","style":"margin: 0; font-size: clamp(30px, 4.4vw, 42px); line-height: 1.1; font-weight: 700; letter-spacing: -0.5px; color: #FFFFFF"},["Nuestros principios"]]]],["div",{"style":"display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px"},[["article",{"class":"card","style":"padding: 26px; display: flex; flex-direction: column; gap: 10px"},[["span",{"class":"m","style":"font-size: 14px; color: #B794FF"},["/01"]],["h3",{"style":"margin: 0; font-size: 17px; font-weight: 600; color: #FFFFFF"},["Autorización siempre"]],["p",{"style":"margin: 0; font-size: 14px; line-height: 1.6; color: #A9A4B8"},["Solo se prueban sistemas propios o con permiso explícito."]]]],["article",{"class":"card","style":"padding: 26px; display: flex; flex-direction: column; gap: 10px"},[["span",{"class":"m","style":"font-size: 14px; color: #B794FF"},["/02"]],["h3",{"style":"margin: 0; font-size: 17px; font-weight: 600; color: #FFFFFF"},["Divulgación responsable"]],["p",{"style":"margin: 0; font-size: 14px; line-height: 1.6; color: #A9A4B8"},["Las vulnerabilidades se reportan a quien corresponde, nunca se explotan."]]]],["article",{"class":"card","style":"padding: 26px; display: flex; flex-direction: column; gap: 10px"},[["span",{"class":"m","style":"font-size: 14px; color: #B794FF"},["/03"]],["h3",{"style":"margin: 0; font-size: 17px; font-weight: 600; color: #FFFFFF"},["Respeto e inclusión"]],["p",{"style":"margin: 0; font-size: 14px; line-height: 1.6; color: #A9A4B8"},["Sin importar edad, género, origen o nivel técnico."]]]],["article",{"class":"card","style":"padding: 26px; display: flex; flex-direction: column; gap: 10px"},[["span",{"class":"m","style":"font-size: 14px; color: #B794FF"},["/04"]],["h3",{"style":"margin: 0; font-size: 17px; font-weight: 600; color: #FFFFFF"},["Conocimiento compartido"]],["p",{"style":"margin: 0; font-size: 14px; line-height: 1.6; color: #A9A4B8"},["Lo que aprendemos lo documentamos para quien viene detrás."]]]]]]]],["section",{"class":"fb","aria-labelledby":"cta","style":"max-width: 1240px; margin: 0 auto; padding: 0 20px clamp(64px, 9vw, 104px)"},[["div",{"ref":"{{setFinal}}","aria-hidden":"true","class":"final-stage","style":"height: clamp(280px, 40vw, 480px)"},[]],["div",{"style":"border-radius: 20px; border: 1px solid #3A2C5C; background: #120E1E; padding: clamp(28px, 5vw, 56px); display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between","class":"cta-in"},[["div",{"style":"display: flex; flex-direction: column; gap: 12px; max-width: 640px"},[["h2",{"id":"cta","style":"margin: 0; font-size: clamp(26px, 3.6vw, 36px); font-weight: 700; letter-spacing: -0.5px; color: #FFFFFF"},["Únete a la seguridad"]],["p",{"style":"margin: 0; font-size: 17px; line-height: 1.6; color: #C9C5D6"},["Crea tu cuenta gratuita, elige tu nodo y accede a eventos, CTFs y a toda la comunidad."]]]],["a",{"class":"btn-p","href":"acceso.html","style":"padding: 16px 28px; font-size: 16px"},["Crear cuenta gratuita"]]]]]],["footer",{"style":"border-top: 1px solid #1A1B24; background: rgba(5,6,9,.9)"},[["div",{"style":"max-width: 1240px; margin: 0 auto; padding: 56px 20px 96px; display: flex; flex-direction: column; gap: 40px"},[["div",{"style":"display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 32px"},[["div",{"style":"display: flex; flex-direction: column; gap: 14px"},[["div",{"style":"display: flex; align-items: center; gap: 10px"},[["img",{"src":"img/logo.png","alt":"","style":"width: 32px; height: 32px; border-radius: 7px; background: #FFFFFF; object-fit: cover"},[]],["span",{"style":"font-family: 'Libre Baskerville', Baskerville, Georgia, serif; font-weight: 700; color: #FFFFFF"},["Zaracrackers"]]]],["p",{"style":"margin: 0; font-size: 14px; line-height: 1.6; color: #9A95AA"},["Comunidad de ciberseguridad y hacking ético de habla hispana."]]]],["nav",{"aria-label":"Comunidad","style":"display: flex; flex-direction: column; gap: 10px; font-size: 14px"},[["span",{"style":"font-weight: 600; color: #FFFFFF"},["Comunidad"]],["a",{"href":"#nosotros","style":"color: #A9A4B8; text-decoration: none"},["Quiénes somos"]],["a",{"href":"#servicios","style":"color: #A9A4B8; text-decoration: none"},["Qué hacemos"]],["a",{"href":"#nodos","style":"color: #A9A4B8; text-decoration: none"},["Nodos"]],["a",{"href":"#etica","style":"color: #A9A4B8; text-decoration: none"},["Código ético"]]]],["nav",{"aria-label":"Actividad","style":"display: flex; flex-direction: column; gap: 10px; font-size: 14px"},[["span",{"style":"font-weight: 600; color: #FFFFFF"},["Actividad"]],["a",{"href":"eventos.html","style":"color: #A9A4B8; text-decoration: none"},["Eventos"]],["a",{"href":"#ctf","style":"color: #A9A4B8; text-decoration: none"},["Equipo CTF"]],["a",{"href":"comunidad.html","style":"color: #A9A4B8; text-decoration: none"},["Panel de socios"]]]],["nav",{"aria-label":"Redes","style":"display: flex; flex-direction: column; gap: 10px; font-size: 14px"},[["span",{"style":"font-weight: 600; color: #FFFFFF"},["Síguenos"]],["a",{"href":"https://discord.com","style":"color: #A9A4B8; text-decoration: none"},["Discord"]],["a",{"href":"https://github.com","style":"color: #A9A4B8; text-decoration: none"},["GitHub"]],["a",{"href":"https://t.me","style":"color: #A9A4B8; text-decoration: none"},["Telegram"]]]]]],["div",{"style":"border-top: 1px solid #1A1B24; padding-top: 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; font-size: 13px; color: #8A859A"},[["span",{},["© Zaracrackers"]],["div",{"style":"display: flex; gap: 20px"},[["a",{"href":"#","style":"color: #8A859A"},["Privacidad"]],["a",{"href":"#","style":"color: #8A859A"},["Aviso legal"]],["a",{"href":"#","style":"color: #8A859A"},["Contacto"]]]]]]]]]],["div",{"class":"bot-wrap","style":"position: fixed; right: 20px; bottom: 20px; z-index: 50; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; pointer-events: none"},[["sc-if",{"value":"{{botOpen}}","hint-placeholder-val":"{{ false }}"},[["section",{"role":"dialog","aria-label":"Asistente Zaracrackers","class":"bot-panel","style":"width: 380px; height: 540px; display: flex; flex-direction: column; background: #0C0C13; border: 1px solid #2C2A38; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.55)"},[["header",{"style":"padding: 14px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #1E1F2A; background: #100E1A"},[["div",{"style":"position: relative; width: 44px; height: 44px; flex: 0 0 44px"},[["sc-if",{"value":"{{speaking}}","hint-placeholder-val":"{{ false }}"},[["span",{"aria-hidden":"true","class":"pulse","style":"position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #FF4452"},[]]]],["img",{"src":"img/leon-logo.png","alt":"","style":"width: 44px; height: 44px; border-radius: 50%; background: #1B1430; object-fit: contain; padding: 4px; box-sizing: border-box"},[]]]],["div",{"style":"flex: 1; min-width: 0; display: flex; flex-direction: column"},[["span",{"style":"font-family: 'Libre Baskerville', Baskerville, Georgia, serif; font-weight: 700; font-size: 16px; color: #FFFFFF"},["Zaracrackers"]],["span",{"class":"m","style":"font-size: 11px; color: #9A95AA"},["{{botStatus}}"]]]],["button",{"type":"button","onclick":"{{toggleVoice}}","aria-label":"{{voiceLabel}}","title":"{{voiceLabel}}","style":"width: 38px; height: 38px; border-radius: 9px; border: 1px solid #2C2A38; background: transparent; color: #C9C5D6; display: flex; align-items: center; justify-content: center; cursor: pointer"},[["sc-if",{"value":"{{voice}}","hint-placeholder-val":"{{ true }}"},[["svg",{"width":"18","height":"18","viewbox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2","aria-hidden":"true"},[["path",{"d":"M11 5L6 9H3v6h3l5 4z"},[]],["path",{"d":"M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"},[]]]]]],["sc-if",{"value":"{{voiceOff}}","hint-placeholder-val":"{{ false }}"},[["svg",{"width":"18","height":"18","viewbox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2","aria-hidden":"true"},[["path",{"d":"M11 5L6 9H3v6h3l5 4z"},[]],["path",{"d":"M22 9l-6 6M16 9l6 6"},[]]]]]]]],["button",{"type":"button","onclick":"{{closeBot}}","aria-label":"Cerrar asistente","style":"width: 38px; height: 38px; border-radius: 9px; border: 1px solid #2C2A38; background: transparent; color: #C9C5D6; display: flex; align-items: center; justify-content: center; cursor: pointer"},[["svg",{"width":"16","height":"16","viewbox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2.2","aria-hidden":"true"},[["path",{"d":"M6 6l12 12M18 6L6 18"},[]]]]]]]],["div",{"ref":"{{setMsgBox}}","aria-live":"polite","style":"flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px"},[["sc-for",{"list":"{{msgs}}","as":"mm","hint-placeholder-count":"2"},[["sc-if",{"value":"{{mm.bot}}","hint-placeholder-val":"{{ true }}"},[["div",{"style":"align-self: flex-start; max-width: 86%; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: #17121F; border: 1px solid #2C2440; border-radius: 4px 14px 14px 14px; font-size: 14px; line-height: 1.55; color: #ECEAF2"},[["span",{},["{{mm.text}}"]],["sc-if",{"value":"{{mm.hasLink}}","hint-placeholder-val":"{{ false }}"},[["a",{"href":"{{mm.h}}","style":"align-self: flex-start; font-size: 13px; font-weight: 600; text-decoration: none"},["{{mm.l}} →"]]]]]]]],["sc-if",{"value":"{{mm.user}}","hint-placeholder-val":"{{ false }}"},[["div",{"style":"align-self: flex-end; max-width: 80%; padding: 10px 14px; background: #7B2CF0; border-radius: 14px 4px 14px 14px; font-size: 14px; line-height: 1.5; color: #FFFFFF"},["{{mm.text}}"]]]]]],["sc-if",{"value":"{{needTap}}","hint-placeholder-val":"{{ false }}"},[["button",{"type":"button","onclick":"{{playIntro}}","style":"align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px; border: 1px solid #FF4452; background: transparent; color: #FFD5D8; font: 600 13px Inter, sans-serif; cursor: pointer"},[["svg",{"width":"14","height":"14","viewbox":"0 0 24 24","fill":"currentColor","aria-hidden":"true"},[["path",{"d":"M7 4l13 8-13 8z"},[]]]],"Escuchar presentación"]]]]]],["div",{"style":"padding: 10px 12px 0; display: flex; gap: 6px; overflow-x: auto"},[["sc-for",{"list":"{{chips}}","as":"c","hint-placeholder-count":"6"},[["button",{"type":"button","onclick":"{{c.pick}}","style":"flex: 0 0 auto; padding: 8px 12px; border-radius: 999px; border: 1px solid #2C2A38; background: #0F1018; color: #C9C5D6; font: 500 12px Inter, sans-serif; cursor: pointer; white-space: nowrap"},["{{c.label}}"]]]]]],["form",{"onsubmit":"{{onSend}}","style":"padding: 12px; display: flex; gap: 8px; align-items: center"},[["label",{"style":"flex: 1; min-width: 0; display: flex"},[["span",{"style":"position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)"},["Escribe tu pregunta"]],["input",{"type":"text","value":"{{draft}}","onchange":"{{onDraft}}","placeholder":"Escribe tu pregunta…","autocomplete":"off","style":"flex: 1; min-width: 0; padding: 12px 14px; background: #07080C; border: 1px solid #2C2A38; border-radius: 10px; color: #ECEAF2; font: 14px Inter, sans-serif"},[]]]],["sc-if",{"value":"{{micOk}}","hint-placeholder-val":"{{ false }}"},[["button",{"type":"button","onclick":"{{toggleMic}}","aria-label":"{{micLabel}}","title":"{{micLabel}}","style":"width: 44px; height: 44px; flex: 0 0 44px; border-radius: 10px; border: 1px solid {{micBorder}}; background: {{micBg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"},[["svg",{"width":"18","height":"18","viewbox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2","aria-hidden":"true"},[["rect",{"x":"9","y":"3","width":"6","height":"11","rx":"3"},[]],["path",{"d":"M5 11a7 7 0 0014 0M12 18v3"},[]]]]]]]],["button",{"type":"submit","aria-label":"Enviar","style":"width: 44px; height: 44px; flex: 0 0 44px; border-radius: 10px; border: 0; background: #7B2CF0; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"},[["svg",{"width":"18","height":"18","viewbox":"0 0 24 24","fill":"none","stroke":"currentColor","stroke-width":"2","aria-hidden":"true"},[["path",{"d":"M4 12l16-8-6 16-2-6z"},[]]]]]]]]]]]],["sc-if",{"value":"{{teaser}}","hint-placeholder-val":"{{ false }}"},[["div",{"role":"status","style":"position: relative; max-width: 270px; padding: 12px 40px 12px 14px; background: #17121F; border: 1px solid #3A2C5C; border-radius: 14px 14px 4px 14px; font-size: 14px; line-height: 1.5; color: #ECEAF2; box-shadow: 0 12px 30px rgba(0,0,0,.5)"},["Hola, soy el león de Zaracrackers. ¿Te cuento quiénes somos? ",["button",{"type":"button","onclick":"{{hideTeaser}}","aria-label":"Cerrar aviso","style":"position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border: 0; background: transparent; color: #9A95AA; font-size: 18px; cursor: pointer"},["×"]],["button",{"type":"button","onclick":"{{openBot}}","style":"margin-top: 8px; display: block; padding: 8px 12px; border-radius: 8px; border: 0; background: #7B2CF0; color: #FFFFFF; font: 600 13px Inter, sans-serif; cursor: pointer"},["Sí, cuéntame"]]]]]],["sc-if",{"value":"{{botClosed}}","hint-placeholder-val":"{{ true }}"},[["button",{"type":"button","onclick":"{{openBot}}","aria-label":"Abrir asistente Zaracrackers","style":"display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 8px; border-radius: 999px; border: 1px solid #3A2C5C; background: #100E1A; color: #FFFFFF; font: 600 14px Inter, sans-serif; cursor: pointer; box-shadow: 0 12px 30px rgba(0,0,0,.5)"},[["img",{"src":"img/leon-logo.png","alt":"","style":"width: 40px; height: 40px; border-radius: 50%; background: #1B1430; object-fit: contain; padding: 3px; box-sizing: border-box"},[]],"Pregunta a Zaracrackers\n"]]]]]]]]], {"showMatrix":true,"color0":"#4D8DFF","color1":"#FF4452","matrixSpeed":1,"lionSpeed":1,"lionVoice":true});
+</script>
+<script src="oficina-pixel/sprites.js"></script>
+<script src="oficina-pixel/paseantes.js"></script>
+</body>
+</html>
